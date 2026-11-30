@@ -5,16 +5,9 @@
  */
 import { criarLetras, prepararFonte } from '../letras.js';
 import { desenharCubo, FRASES_CUBO } from '../cubo.js';
-import cobrinha from './jogos/cobrinha.js';
-import quebraBlocos from './jogos/quebra-blocos.js';
-import voo from './jogos/voo.js';
-import pong from './jogos/pong.js';
-import invasores from './jogos/invasores.js';
-import blocos from './jogos/blocos.js';
-import areia from './jogos/areia.js';
 import samurai from './jogos/samurai.js';
 
-export const JOGOS = [samurai, cobrinha, quebraBlocos, voo, blocos, invasores, pong, areia];
+export const JOGOS = [samurai];
 
 const TECLAS = {
   ArrowLeft: 'esq', KeyA: 'esq', ArrowRight: 'dir', KeyD: 'dir', ArrowUp: 'cima', KeyW: 'cima',

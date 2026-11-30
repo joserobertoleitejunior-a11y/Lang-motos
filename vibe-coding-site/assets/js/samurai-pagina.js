@@ -2,7 +2,11 @@
 import { iniciarSites } from './sites.js';
 
 const $ = (s, r = document) => r.querySelector(s);
-const criar = (ramo) => { location.href = ramo ? `./?ramo=${encodeURIComponent(ramo)}#criar` : './#criar'; };
+/** Leva ao passo a passo. O ramo escolhido vai junto, guardado no aparelho (e não na barra de endereço). */
+const criar = (ramo) => {
+  try { if (ramo) sessionStorage.setItem('vcp-ramo', ramo); } catch { /* sem armazenamento */ }
+  location.href = 'index.html#criar';
+};
 
 const sites = iniciarSites({
   galeria: $('#galeria'), contador: $('#gal-n'), total: $('#gal-total'), mensagem: $('#gal-msg'), modal: $('#modal'),

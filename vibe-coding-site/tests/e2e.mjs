@@ -2,7 +2,7 @@
  * Testes de ponta a ponta (Playwright): npm test
  * Sobe um servidor local, abre o site no computador e no celular e confere o caminho principal:
  * página simples sem rolagem lateral, passo a passo que gera a mensagem do WhatsApp (robô e reunião),
- * jogo do samurai que libera um site a cada fase, e o arcade completo.
+ * jogo do samurai que libera um site a cada fase.
  */
 import http from 'node:http';
 import fs from 'node:fs';
@@ -266,7 +266,7 @@ await teste('“Quero um site assim” (página do samurai) leva ao passo a pass
   await p.evaluate(() => window.__samurai.limpar());
   await p.waitForSelector('#modal:not([hidden]) .modal-caixa', { timeout: 20000 });
   await p.locator('#modal [data-quero]').click();
-  await p.waitForURL(/\?ramo=alimentacao#criar$/);
+  await p.waitForURL(/index\.html#criar$/);
   await p.locator('#p-negocio').waitFor();
   await p.fill('#p-negocio', 'Pizzaria do Zé');
   await p.locator('.passo-form button[type=submit]').click();
@@ -275,27 +275,12 @@ await teste('“Quero um site assim” (página do samurai) leva ao passo a pass
   await ctx.close();
 });
 
-await teste('arcade completo: abre todos os jogos sem erro', async () => {
-  const { p, erros, ctx } = await pagina();
-  await p.goto(base + '/jogos.html');
-  await p.waitForFunction(() => window.__arcade, null, { timeout: 20000 });
-  const n = await p.evaluate(() => window.__arcade.jogos.length);
-  assert.ok(n >= 8);
-  for (let i = 0; i < n; i++) {
-    await p.evaluate((i) => window.__arcade.iniciar(i), i);
-    await p.keyboard.press('Space');
-    await p.waitForTimeout(600);
-    const estado = await p.evaluate(() => window.__arcade.estado);
-    assert.ok(['jogando', 'fim'].includes(estado), `jogo ${i}: ${estado}`);
-  }
-  assert.deepEqual(erros, []);
-  await ctx.close();
-});
-
 await teste('Samurai 3D: carrega, corta com a katana e os bugs aparecem', async () => {
   const { p, erros, ctx } = await pagina();
-  await p.goto(base + '/jogos.html#samurai');
-  await p.waitForFunction(() => window.__arcade && window.__arcade.estado === 'jogando', null, { timeout: 90000 });
+  await p.goto(base + '/samurai.html');
+  await p.waitForFunction(() => window.__arcade, null, { timeout: 30000 });
+  await p.locator('[data-acao="jogar"]').click();
+  await p.waitForFunction(() => window.__arcade.estado === 'jogando' && window.__samurai, null, { timeout: 90000 });
   await p.keyboard.down('Space');
   await p.waitForTimeout(2500);
   await p.keyboard.up('Space');

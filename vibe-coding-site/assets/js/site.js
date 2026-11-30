@@ -11,8 +11,9 @@ document.querySelectorAll('[data-zap]').forEach((a) => {
 
 const passo = iniciarPasso($('#passo'));
 
-/** Vindo do jogo ("Quero um site assim"), o ramo já chega escolhido: ./?ramo=alimentacao#criar */
-const ramo = new URLSearchParams(location.search).get('ramo');
+/** Vindo do jogo ("Quero um site assim"), o ramo já chega escolhido. */
+let ramo = new URLSearchParams(location.search).get('ramo');
+try { ramo = ramo || sessionStorage.getItem('vcp-ramo'); sessionStorage.removeItem('vcp-ramo'); } catch { /* sem armazenamento */ }
 if (ramo) passo.preencher({ ramo });
 
 function irParaCriar() {

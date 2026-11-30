@@ -166,7 +166,7 @@ Todo projeto com página voltada ao cliente final (não só ferramenta interna) 
 **Status neste projeto (site VCP)** — 2026-11-28:
 - ✅ `robots.txt`, `sitemap.xml`, meta description, Open Graph com `og:image` absoluta, `twitter:card`, dados estruturados (`ProfessionalService`), canonical e `lang`
 - ✅ Imagens como arquivos (portfólio em JPEG leve, com `loading="lazy"`); o jogo 3D é um arquivo separado, carregado só quando alguém abre o Samurai
-- ⏳ Pendente (só o José pode fazer): Google Search Console, Google Meu Negócio, GA4 e domínio próprio. Ao trocar o endereço, atualizar canonical/og:url em `index.html`, `jogos.html`, `robots.txt` e `sitemap.xml`
+- ⏳ Pendente (só o José pode fazer): Google Search Console, Google Meu Negócio, GA4 e domínio próprio. Ao trocar o endereço, atualizar canonical/og:url em `index.html`, `samurai.html`, `robots.txt` e `sitemap.xml`
 
 ## 10. Pedido/registro repetido (todo sistema que grava venda, pedido ou agendamento)
 
