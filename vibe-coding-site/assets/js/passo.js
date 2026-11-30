@@ -74,7 +74,11 @@ export function montarMensagemSite(d) {
 
 /* ---------- estado guardado só neste aparelho (some depois do envio) ---------- */
 const CHAVE = 'vcp-passo';
-const vazio = () => ({ passo: 0, negocio: '', cidade: 'Itapetininga - SP', ramo: '', recursos: [], material: '', caminho: '', quando: '', onde: '', nome: '', whats: '' });
+/** O formulário só fala com o robô quando ele está ligado, o endereço foi configurado e a pessoa escolheu o robô. */
+const leadAtivo = (e) => Boolean(OFERTA.roboAtivo && OFERTA.leadUrl && e.caminho === 'robo');
+const TEXTO_CONSENTIMENTO = 'Aceito receber uma mensagem da Vibe Coding Process no WhatsApp sobre o meu pedido.';
+
+const vazio = () => ({ passo: 0, negocio: '', cidade: 'Itapetininga - SP', ramo: '', recursos: [], material: '', caminho: '', quando: '', onde: '', nome: '', whats: '', consentimento: false, website: '' });
 function lerEstado() {
   try {
     const v = JSON.parse(localStorage.getItem(CHAVE) || 'null');
@@ -82,7 +86,7 @@ function lerEstado() {
   } catch { /* sem armazenamento */ }
   return vazio();
 }
-function gravarEstado(e) { try { const { whats, ...resto } = e; localStorage.setItem(CHAVE, JSON.stringify(resto)); } catch { /* sem armazenamento */ } }
+function gravarEstado(e) { try { const { whats, consentimento, website, ...resto } = e; localStorage.setItem(CHAVE, JSON.stringify(resto)); } catch { /* sem armazenamento */ } }
 function apagarEstado() { try { localStorage.removeItem(CHAVE); } catch { /* sem armazenamento */ } }
 
 /* ---------- pedaços de tela ---------- */
@@ -147,13 +151,18 @@ const PASSOS = [
   {
     id: 'contato', pergunta: 'Para quem a gente responde?', ajuda: 'É só para mandar a proposta. Nada de spam.',
     botao: (e) => (e.caminho === 'reuniao' ? 'Marcar reunião no WhatsApp' : 'Enviar pelo WhatsApp'),
-    nota: 'O WhatsApp abre com as suas respostas para você conferir antes de enviar. Nada fica guardado no site.',
+    nota: (e) => (leadAtivo(e)
+      ? 'Marcando a caixinha, o robô chama você no WhatsApp. Se preferir, não marque: o WhatsApp abre com as suas respostas para você enviar. Nada fica guardado no navegador.'
+      : 'O WhatsApp abre com as suas respostas para você conferir antes de enviar. Nada fica guardado no site.'),
     corpo: (e) => `<div class="campo"><label for="p-nome">Seu nome</label><input id="p-nome" name="nome" autocomplete="name" value="${esc(e.nome)}" placeholder="Ex.: Ana"></div>
       <div class="campo"><label for="p-whats">Seu WhatsApp, com DDD</label><input id="p-whats" name="whats" type="tel" inputmode="tel" autocomplete="tel-national" value="${esc(e.whats)}" placeholder="(15) 99999-9999"></div>
+      ${leadAtivo(e) ? `<label class="consentimento"><input type="checkbox" name="consentimento"${e.consentimento ? ' checked' : ''}><span>${esc(TEXTO_CONSENTIMENTO)} Para parar, é só responder PARAR.</span></label>
+      <div class="isca" aria-hidden="true"><label for="p-site">Não preencha este campo</label><input id="p-site" name="website" tabindex="-1" autocomplete="off"></div>` : ''}
       ${e.caminho === 'reuniao' ? `<fieldset class="campo"><legend>Quando fica melhor para a reunião?</legend>${pilulas('quando', QUANDO, e.quando)}</fieldset>
       <fieldset class="campo"><legend>Onde?</legend>${pilulas('onde', ONDE, e.onde)}</fieldset>` : ''}`,
     ler(f, e) {
       e.nome = limpo(f.get('nome')); e.whats = limpo(f.get('whats'));
+      e.consentimento = f.get('consentimento') === 'on'; e.website = String(f.get('website') || '');
       if (e.caminho === 'reuniao') { e.quando = String(f.get('quando') || ''); e.onde = String(f.get('onde') || ''); }
       if (e.nome.length < 2) return { msg: 'Escreva o seu nome.', campo: 'nome' };
       if (!telefoneValido(e.whats)) return { msg: 'Confira o WhatsApp: precisa do DDD, por exemplo (15) 99999-9999.', campo: 'whats' };
@@ -187,7 +196,7 @@ export function iniciarPasso(raiz, { aoEnviar } = {}) {
           ${e.passo > 0 ? '<button type="button" class="bt bt-linha" data-voltar>Voltar</button>' : '<span></span>'}
           <button type="submit" class="bt bt-ouro">${esc(p.botao ? p.botao(e) : 'Continuar')}</button>
         </div>
-        ${p.nota ? `<p class="passo-nota">${esc(p.nota)}</p>` : ''}
+        ${p.nota ? `<p class="passo-nota">${esc(typeof p.nota === 'function' ? p.nota(e) : p.nota)}</p>` : ''}
       </form>
     </div>`;
     const form = raiz.querySelector('form');
@@ -204,7 +213,7 @@ export function iniciarPasso(raiz, { aoEnviar } = {}) {
       const msg = typeof r === 'string' ? r : r.msg;
       if (msg) { erro.textContent = msg; if (typeof r === 'object') form.elements[r.campo]?.focus?.({ preventScroll: true }); return; }
       erro.textContent = '';
-      if (e.passo < PASSOS_TOTAL - 1) { e.passo++; gravarEstado(e); render(); foco(); } else enviar();
+      if (e.passo < PASSOS_TOTAL - 1) { e.passo++; gravarEstado(e); render(); foco(); } else enviar(form);
     });
     raiz.querySelector('[data-voltar]')?.addEventListener('click', () => { p.ler(new FormData(form), e); e.passo = Math.max(0, e.passo - 1); gravarEstado(e); render(); foco(); });
     gravarEstado(e);
@@ -216,9 +225,46 @@ export function iniciarPasso(raiz, { aoEnviar } = {}) {
     (campo || raiz.querySelector('.passo-pergunta'))?.focus?.({ preventScroll: true });
   }
 
-  function enviar() {
+  /** Entrega os dados ao robô. Qualquer falha devolve false e a pessoa segue pelo WhatsApp de sempre. */
+  async function enviarLead() {
+    const ctrl = new AbortController();
+    const prazo = setTimeout(() => ctrl.abort(), 9000);
+    try {
+      const r = await fetch(OFERTA.leadUrl, {
+        method: 'POST', mode: 'cors', credentials: 'omit', signal: ctrl.signal, headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ consentimento: true, consentimentoTexto: TEXTO_CONSENTIMENTO, website: e.website || '', dados: { negocio: limpo(e.negocio), cidade: limpo(e.cidade), ramo: e.ramo, recursos: e.recursos, material: e.material, nome: limpo(e.nome), telefone: limparTelefone(e.whats), caminho: 'robo' } }),
+      });
+      const j = await r.json().catch(() => ({}));
+      return r.ok && j.ok === true;
+    } catch { return false; } finally { clearTimeout(prazo); }
+  }
+
+  async function enviar(form) {
     const url = linkWhatsApp(montarMensagemSite(e));
     if (!url) { raiz.querySelector('.erro').textContent = 'O WhatsApp de atendimento ainda não foi configurado.'; return; }
+    if (leadAtivo(e) && e.consentimento) {
+      const botao = form?.querySelector('button[type=submit]');
+      if (botao) { botao.disabled = true; botao.textContent = 'Enviando…'; }
+      if (await enviarLead()) {
+        aoEnviar?.(e);
+        const quem = limpo(e.nome);
+        apagarEstado();
+        raiz.innerHTML = `<div class="passo-card fim">
+          <span class="passo-n">Tudo certo</span>
+          <h3 class="passo-pergunta" tabindex="-1">Já estamos te chamando no WhatsApp.</h3>
+          <p class="passo-ajuda">${quem ? `${esc(quem)}, a` : 'A'} primeira mensagem chega em instantes. Responda <b>SIM</b> e o robô continua daí. Se não chegar em um minuto, use o botão abaixo.</p>
+          <div class="passo-acoes">
+            <a class="bt bt-zap" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Abrir o WhatsApp</a>
+            <button type="button" class="bt bt-linha" data-recomecar>Criar outro site</button>
+          </div>
+          <p class="passo-nota">Enquanto isso, <a href="#jogo">jogue o Samurai</a> e veja sites de verdade.</p>
+        </div>`;
+        raiz.querySelector('.passo-pergunta')?.focus?.({ preventScroll: true });
+        raiz.querySelector('[data-recomecar]')?.addEventListener('click', () => { Object.assign(e, vazio()); render(); });
+        return;
+      }
+      if (botao) { botao.disabled = false; botao.textContent = PASSOS[e.passo].botao(e); }
+    }
     const janela = window.open(url, '_blank', 'noopener');
     aoEnviar?.(e);
     apagarEstado();

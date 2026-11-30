@@ -136,6 +136,76 @@ await teste('passo a passo (reunião presencial): pergunta quando e onde', async
   await ctx.close();
 });
 
+/** Liga o robô só dentro da página de teste (no site de verdade isso fica em assets/js/config.js). */
+async function ligarRobo(p) {
+  await p.evaluate(async () => {
+    const m = await import('/assets/js/config.js');
+    m.OFERTA.roboAtivo = true;
+    m.OFERTA.leadUrl = `${location.origin}/lead`;
+    window.__abertos = [];
+    window.open = (u) => { window.__abertos.push(u); return {}; };
+  });
+}
+
+await teste('com o robô ligado: a caixa de consentimento manda os dados ao robô e confirma', async () => {
+  const { p, ctx } = await pagina();
+  const envios = [];
+  await p.route(`${base}/lead`, async (r) => { envios.push(JSON.parse(r.request().postData())); await r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); });
+  await p.goto(base + '/');
+  await ligarRobo(p);
+  await ateContato(p, 'robô monta');
+  assert.match(await p.locator('.passo-nota').textContent(), /Marcando a caixinha/);
+  assert.equal(await p.locator('.isca').evaluate((el) => el.getBoundingClientRect().right < 0), true, 'o campo-isca fica fora da tela');
+  await p.fill('#p-nome', 'Zé');
+  await p.fill('#p-whats', '15 99999-1234');
+  await p.locator('.consentimento input').check();
+  await p.locator('.passo-form button[type=submit]').click();
+  await p.locator('.passo-card.fim').waitFor();
+  assert.match(await p.locator('.passo-card.fim').textContent(), /Já estamos te chamando no WhatsApp/);
+  assert.equal(envios.length, 1);
+  assert.deepEqual(envios[0].dados, { negocio: 'Pizzaria do Zé', cidade: 'Itapetininga - SP', ramo: 'alimentacao', recursos: ['google', 'pedidos'], material: 'logo', nome: 'Zé', telefone: '15999991234', caminho: 'robo' });
+  assert.equal(envios[0].consentimento, true);
+  assert.match(envios[0].consentimentoTexto, /Aceito receber uma mensagem/);
+  assert.equal(envios[0].website, '');
+  assert.deepEqual(await p.evaluate(() => window.__abertos), [], 'não abriu o WhatsApp: o robô chamou a pessoa');
+  assert.equal(await p.evaluate(() => localStorage.getItem('vcp-passo')), null);
+  await ctx.close();
+});
+
+await teste('com o robô ligado, mas o robô fora do ar: cai no WhatsApp de sempre, sem perder o pedido', async () => {
+  const { p, ctx } = await pagina();
+  await p.route(`${base}/lead`, (r) => r.fulfill({ status: 502, contentType: 'application/json', body: '{"ok":false}' }));
+  await p.goto(base + '/');
+  await ligarRobo(p);
+  await ateContato(p, 'robô monta');
+  await p.fill('#p-nome', 'Zé');
+  await p.fill('#p-whats', '15 99999-1234');
+  await p.locator('.consentimento input').check();
+  await p.locator('.passo-form button[type=submit]').click();
+  await p.locator('.passo-card.fim').waitFor();
+  const [url] = await p.evaluate(() => window.__abertos);
+  assert.ok(url?.startsWith('https://wa.me/5515996688070?text='));
+  assert.match(await p.locator('.passo-card.fim').textContent(), /Abrimos o WhatsApp/);
+  await ctx.close();
+});
+
+await teste('com o robô ligado, sem marcar a caixinha: nada é enviado ao robô', async () => {
+  const { p, ctx } = await pagina();
+  let chamadas = 0;
+  await p.route(`${base}/lead`, async (r) => { chamadas++; await r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); });
+  await p.goto(base + '/');
+  await ligarRobo(p);
+  await ateContato(p, 'robô monta');
+  assert.equal(await p.locator('.consentimento input').isChecked(), false, 'a caixinha começa desmarcada');
+  await p.fill('#p-nome', 'Zé');
+  await p.fill('#p-whats', '15 99999-1234');
+  await p.locator('.passo-form button[type=submit]').click();
+  await p.locator('.passo-card.fim').waitFor();
+  assert.equal(chamadas, 0);
+  assert.ok((await p.evaluate(() => window.__abertos))[0]?.startsWith('https://wa.me/'));
+  await ctx.close();
+});
+
 await teste('passo a passo no celular: cabe na tela do começo ao fim', async () => {
   const { p, ctx } = await pagina(true);
   await p.goto(base + '/');
