@@ -5,7 +5,7 @@
 <title>Quadro de vídeo</title>
 <!--
   Página que desenha UM quadro de vídeo para um instante t (segundos), sempre igual para o mesmo t.
-  Usada por gerar-video.mjs: ?cena=caixa | cacabugs | motivos   (janela 1080x1920)
+  Usada por gerar-video.mjs: ?cena=caixa | samurai | motivos   (janela 1080x1920)
 -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Barlow:wght@500;600&family=Cormorant+Garamond:ital,wght@1,600&display=swap">
 <style>
@@ -37,11 +37,12 @@ import { desenharCaixaAberta, desenharCubo, FRASES_CUBO } from '../../assets/js/
 const W = 1080, H = 1920;
 const q = new URLSearchParams(location.search);
 const cena = q.get('cena') || 'caixa';
+const cru = q.get('cru') === '1'; // versão sem letras: mostra o desenho 3D como ele é
 await document.fonts.ready;
 await Promise.all(['900 40px "Barlow Condensed"', '700 40px "Barlow Condensed"', 'italic 600 40px "Cormorant Garamond"'].map((f) => document.fonts.load(f)));
 await prepararFonte();
 
-const letras = criarLetras(document.getElementById('letras'), { celula: cena === 'cacabugs' ? 9 : 6, fundo: 1.15, corFundo: [0.55, 0.43, 0.16], preservar: true });
+const letras = criarLetras(document.getElementById('letras'), { celula: cena === 'samurai' ? 9 : 6, fundo: 1.15, corFundo: [0.55, 0.43, 0.16], preservar: true });
 const fonte = document.createElement('canvas'); fonte.width = W; fonte.height = H;
 const fctx = fonte.getContext('2d');
 const octx = document.getElementById('cubo').getContext('2d');
@@ -132,16 +133,16 @@ if (cena === 'caixa') {
   };
 }
 
-/* ===================== 2) CAÇA-BUGS ===================== */
-if (cena === 'cacabugs') {
+/* ===================== 2) SAMURAI ===================== */
+if (cena === 'samurai') {
   duracao = 15;
-  const modulo = (await import('../../assets/js/arcade/jogos/cacabugs.bundle.js')).default;
+  const modulo = (await import('../../assets/js/arcade/jogos/samurai.bundle.js')).default;
   const tam = modulo.tamanho(true);
   let tempoJogo = 0, pontos = 0, vidas = 5, aviso = '';
   const api = {
     w: tam.w, h: tam.h, segurando: () => false, apertou: () => false, deslize: null, toque: false,
     ponteiro: { x: 0, y: 0, baixo: false, apertou: false, dentro: false, mexeu: false },
-    get tempo() { return tempoJogo; }, fps: 60, demo: true, semente: 11, zoom: 1.5,
+    get tempo() { return tempoJogo; }, fps: 60, demo: true, semente: 11, zoom: 1.7,
     pontuar(n) { pontos += n; }, vidas(n) { vidas = n; }, som() {}, aviso(a) { aviso = a || ''; }, fim() {},
   };
   const jogoCanvas = document.createElement('canvas'); jogoCanvas.width = tam.w * 3; jogoCanvas.height = tam.h * 3;
@@ -149,8 +150,8 @@ if (cena === 'cacabugs') {
   const instancia = modulo.criar(api);
   let simT = 0;
   const T = [
-    texto('it', 'Isso é um jogo 3D\nfeito só de letras', 130, { ini: 0.2, fim: 4.2, dur: 0.9, tamanho: 112, semente: 2 }),
-    texto('rot', 'Caça-bugs 3D', 1665, { ini: 0.3, fim: 99, dur: 0.6 }),
+    texto('it', 'Um samurai em 3D\nfeito só de letras', 130, { ini: 0.2, fim: 4.2, dur: 0.9, tamanho: 112, semente: 2 }),
+    texto('rot', 'Samurai', 1665, { ini: 0.3, fim: 99, dur: 0.6 }),
     texto('hud', '', 1735, { ini: 0.3, fim: 99, dur: 0.01 }),
     texto('cond', 'A IA trabalha.', 130, { ini: 11.4, fim: 99, dur: 0.7, tamanho: 104 }),
     texto('cond creme', 'Você vende.', 235, { ini: 12.2, fim: 99, dur: 0.7, tamanho: 104 }),
@@ -166,7 +167,8 @@ if (cena === 'cacabugs') {
     instancia.desenhar(jctx, t);
     fctx.drawImage(jogoCanvas, 0, 285, 1080, 1350);
     octx.clearRect(0, 0, W, H);
-    letras.desenhar(fonte, { x: 0, y: 0, w: W, h: H }, t);
+    if (cru) { document.getElementById('letras').style.display = 'none'; octx.drawImage(fonte, 0, 0); }
+    else letras.desenhar(fonte, { x: 0, y: 0, w: W, h: H }, t);
     pocaTopo.mostrar(t); pocaTopo2.mostrar(t);
     T.forEach((x) => x.mostrar(t));
     hud.mostrar(t);

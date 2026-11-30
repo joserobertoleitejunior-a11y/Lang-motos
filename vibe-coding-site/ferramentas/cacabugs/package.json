@@ -1,8 +1,0 @@
-{
-  "name": "cacabugs",
-  "private": true,
-  "type": "module",
-  "description": "Jogo Caça-bugs 3D (Three.js) do arcade da Vibe Coding Process. Gera ../../assets/js/arcade/jogos/cacabugs.bundle.js",
-  "scripts": { "build": "node construir.mjs", "tipos": "tsc -p tsconfig.json" },
-  "devDependencies": { "esbuild": "^0.25.0", "three": "0.187.0", "@types/three": "^0.187.0", "typescript": "^5.6.0" }
-}

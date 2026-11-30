@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>VCP Arcade · jogos feitos de letras</title>
-<meta name="description" content="Caça-bugs 3D (tiro visto de cima), Cobrinha, Quebra-blocos, Voo, Blocos, Invasores, Pong e Areia de letras: jogos desenhados só com letras pela Vibe Coding Process.">
+<meta name="description" content="Samurai 3D (visto de cima), Cobrinha, Quebra-blocos, Voo, Blocos, Invasores, Pong e Areia de letras: jogos desenhados só com letras pela Vibe Coding Process.">
 <meta name="theme-color" content="#080808">
 <link rel="canonical" href="https://joserobertoleitejunior-a11y.github.io/vibe-coding-process/jogos.html">
 <meta property="og:type" content="website">
@@ -42,7 +42,7 @@
 <script type="module">
   import { criarArcade } from './assets/js/arcade/arcade.js';
   const raiz = document.getElementById('vcp-arcade');
-  criarArcade(raiz).then((a) => { window.__arcade = a; const id = location.hash.slice(1); const i = a.jogos.findIndex((j) => j.id === id); if (i >= 0) a.iniciar(i); })
+  criarArcade(raiz).then((a) => { window.__arcade = a; const pedido = location.hash.slice(1); const id = pedido === 'cacabugs' ? 'samurai' : pedido; const i = a.jogos.findIndex((j) => j.id === id); if (i >= 0) a.iniciar(i); })
     .catch((e) => { raiz.innerHTML = '<p class="arc-carregando mono">Este aparelho não conseguiu abrir o arcade (WebGL indisponível). Tente em outro navegador.</p>'; console.error(e); });
 </script>
 </body>

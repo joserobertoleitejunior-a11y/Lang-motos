@@ -132,7 +132,15 @@ if (item === 'destaque') {
       c.fillStyle = OURO;
       spr.forEach((l, i) => [...l].forEach((ch, j) => { if (ch === 'X') c.fillRect(ox + j * t + 2, oy + i * t + 2, t - 4, t - 4); }));
     } },
-    { nome: 'Caça-bugs', desenhar(c) { c.beginPath(); c.arc(0, -20, 200, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.arc(0, -20, 70, 0, Math.PI * 2); c.stroke(); [[-300, -20, -130, -20], [130, -20, 300, -20], [0, -230, 0, -90], [0, 50, 0, 190]].forEach(([x1, y1, x2, y2]) => { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); }); c.fillStyle = OURO; c.beginPath(); c.arc(0, -20, 16, 0, Math.PI * 2); c.fill(); } },
+    { nome: 'Samurai', desenhar(c) {
+      // capacete kabuto: cúpula, aba, protetor de pescoço em faixas e crista em V
+      c.beginPath(); c.arc(0, 30, 150, Math.PI, 0); c.stroke();
+      c.beginPath(); c.moveTo(-175, 30); c.lineTo(175, 30); c.stroke();
+      c.beginPath(); c.moveTo(-150, 30); c.quadraticCurveTo(-185, 100, -215, 170); c.moveTo(150, 30); c.quadraticCurveTo(185, 100, 215, 170); c.stroke();
+      c.beginPath(); c.moveTo(-182, 100); c.lineTo(182, 100); c.moveTo(-200, 150); c.lineTo(200, 150); c.stroke();
+      c.beginPath(); c.moveTo(-18, -95); c.quadraticCurveTo(-70, -170, -150, -255); c.moveTo(18, -95); c.quadraticCurveTo(70, -170, 150, -255); c.stroke();
+      c.fillStyle = OURO; c.beginPath(); c.arc(0, -88, 24, 0, Math.PI * 2); c.fill();
+    } },
     { nome: 'Contato', desenhar(c) {
       c.beginPath(); c.roundRect(-250, -200, 500, 340, 80); c.stroke();
       c.beginPath(); c.moveTo(-130, 140); c.lineTo(-190, 245); c.lineTo(-20, 140); c.stroke();

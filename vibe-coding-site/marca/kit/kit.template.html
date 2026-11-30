@@ -139,12 +139,14 @@ button.copiar.feito { background: var(--verde); }
     <figure><img alt="Post de apresentação: Sai da caixa. A IA trabalha, você vende." src="{{IMG_POST}}"><figcaption><b>post-fixado-apresentacao.png</b>Primeiro post do perfil da VCP, 1080×1350.</figcaption></figure>
     <figure class="larga"><img alt="Capa do Facebook: Sai da caixa. A IA trabalha, você vende. e o cubo VCP" src="{{IMG_CAPA}}"><figcaption><b>capa-facebook.png</b>Capa da Página, 1640×624. A frase e o cubo ficam na faixa central que aparece no celular.</figcaption></figure>
   </div>
-  <p class="nota">Também no pacote: 4 capas de destaque (Projetos, Arcade, Caça-bugs, Contato) e o carrossel de 7 slides “5 perguntas para fazer ao seu site”.</p>
+  <p class="nota">Também no pacote: 4 capas de destaque (Projetos, Arcade, Samurai, Contato) e o carrossel de 7 slides “5 perguntas para fazer ao seu site”.</p>
+  <h3>O samurai</h3>
+  <p class="nota">A imagem <b>samurai-modelo.png</b> mostra o samurai de 4 ângulos (capacete kabuto com a crista em V, máscara, ombreiras, saia de painéis, katana curva e a bandeira nas costas). Serve para um post do tipo “como o personagem foi feito”.</p>
   <h3>Capas dos destaques</h3>
   <div class="dest">
     <figure><img alt="Capa Projetos" src="{{D_PROJETOS}}">Projetos</figure>
     <figure><img alt="Capa Arcade" src="{{D_ARCADE}}">Arcade</figure>
-    <figure><img alt="Capa Caça-bugs" src="{{D_CACABUGS}}">Caça-bugs</figure>
+    <figure><img alt="Capa Samurai" src="{{D_SAMURAI}}">Samurai</figure>
     <figure><img alt="Capa Contato" src="{{D_CONTATO}}">Contato</figure>
   </div>
   <ol class="passos">
@@ -168,7 +170,8 @@ button.copiar.feito { background: var(--verde); }
   <p class="nota">Os arquivos foram enviados no chat (são grandes demais para ficar aqui). Eles são <b>sem som</b> de propósito: ao publicar, escolha uma música baixinha na biblioteca do Instagram.</p>
   <ul class="lista">
     <li><b>sai-da-caixa.mp4</b> · 13,5 s · a caixa se abre e a IA trabalha. Termina perguntando “Qual tarefa repetida você quer tirar das costas?”. Entra no <b>Dia 2</b>.</li>
-    <li><b>cacabugs-3d.mp4</b> · 15 s · jogo 3D de tiro visto de cima, feito só de letras. Termina com “Qual jogo vem a seguir? Comenta aí.”. Entra no <b>Dia 5</b>.</li>
+    <li><b>samurai-3d.mp4</b> · 15 s · o samurai de katana cortando bugs e arremessando pedras, visto de cima e feito só de letras. Termina com “Qual jogo vem a seguir? Comenta aí.”. Entra no <b>Dia 5</b>.</li>
+    <li><b>samurai-3d-sem-letras.mp4</b> · 15 s · o mesmo vídeo, mas com o desenho 3D à mostra (sem o efeito de letras). Bom para mostrar o personagem de perto, ou para postar junto do outro.</li>
     <li><b>3-motivos.mp4</b> · 15 s · 3 motivos para o cliente não te achar. Termina com “Comenta 1, 2 ou 3”. Entra no <b>Dia 7</b>.</li>
   </ul>
   <p class="dica">Quer mudar o texto de um vídeo ou fazer outro? É só pedir. Eles são gerados por código, sempre iguais, sem ferramenta paga.</p>
@@ -230,7 +233,7 @@ const KIT = {
   ],
   igv: [
     { t: 'Nome (aparece na busca)', lim: 64, v: 'Vibe Coding Process | IA' },
-    { t: 'Bio', lim: 150, v: 'Sai da caixa: a IA trabalha, você vende ⚡\nSoluções com IA para o comércio local\nJose Roberto · Itapetininga-SP\n👇 Jogue o Caça-bugs, feito de letras' },
+    { t: 'Bio', lim: 150, v: 'Sai da caixa: a IA trabalha, você vende ⚡\nSoluções com IA para o comércio local\nJose Roberto · Itapetininga-SP\n👇 Jogue o Samurai, feito de letras' },
     { t: 'Link da bio (depois de publicar o site)', v: 'https://joserobertoleitejunior-a11y.github.io/vibe-coding-process/' },
   ],
   igp: [
@@ -269,11 +272,11 @@ const KIT = {
       cta: 'Contar a virada da vida',
       aviso: 'Preencha os colchetes com a sua história de verdade. Eu não inventei nenhum fato sobre você.',
       legenda: 'Antes: [o que você fazia, ex.: andar de skate, trabalhar em ...].\n\nO que mudou: [o momento ou a razão da virada].\n\nHoje: crio soluções com IA para negócios locais, na Vibe Coding Process (@vibecodingprocess).\n\nO que eu aprendi: [uma frase curta].\n\nE você, qual foi a virada da sua vida? Conta nos comentários. 👇' },
-    { n: '5', titulo: 'Um jogo 3D feito só de letras', perfil: 'vcp', collab: true, tipo: 'Reel de 15 s (vídeo pronto)', arquivo: 'cacabugs-3d.mp4',
+    { n: '5', titulo: 'Um samurai 3D feito só de letras', perfil: 'vcp', collab: true, tipo: 'Reel de 15 s (vídeo pronto)', arquivo: 'samurai-3d.mp4',
       cta: 'Comentar qual jogo vem a seguir',
-      roteiro: [['0–4 s', 'Texto: “Isso é um jogo 3D feito só de letras”'], ['4–11 s', 'O personagem atira nos bugs, vendo de cima'], ['11–13 s', 'Texto: “A IA trabalha. Você vende.”'], ['13–15 s', 'Pergunta: “Qual jogo vem a seguir? Comenta aí.”']],
-      legenda: 'Isso é um jogo 3D de tiro, visto de cima, desenhado só com letras e símbolos. 🐞🔫\n\nVocê defende a caixa dourada de ondas de bugs. Funciona no celular, com botões na tela. Link na bio.\n\nQual jogo você quer ver a seguir? Comenta aqui 👇\n\nE manda para o amigo que acha que é fácil. 😄' },
-    { n: '6', titulo: 'Interação nos Stories', perfil: 'vcp', tipo: 'Stories (3 telas)', arquivo: 'print do arcade e do Caça-bugs',
+      roteiro: [['0–4 s', 'Texto: “Um samurai em 3D feito só de letras”'], ['4–11 s', 'O samurai corta os bugs com a katana e arremessa pedras'], ['11–13 s', 'Texto: “A IA trabalha. Você vende.”'], ['13–15 s', 'Pergunta: “Qual jogo vem a seguir? Comenta aí.”']],
+      legenda: 'Um samurai de verdade, em 3D, desenhado só com letras e símbolos. ⚔️\n\nEle corta os bugs com a katana e, de longe, pega pedras do chão e arremessa. Funciona no celular, com botões na tela. Link na bio.\n\nQual jogo você quer ver a seguir? Comenta aqui 👇\n\nE manda para o amigo que acha que é fácil. 😄' },
+    { n: '6', titulo: 'Interação nos Stories', perfil: 'vcp', tipo: 'Stories (3 telas)', arquivo: 'print do arcade e do Samurai',
       cta: 'Votar na enquete e mandar pergunta',
       roteiro: [['Tela 1', 'Print do arcade + figurinha de ENQUETE: “Qual jogo no próximo Reel?” Cobrinha / Invasores'], ['Tela 2', 'Figurinha CAIXA DE PERGUNTAS: “Qual dúvida você tem sobre IA no seu negócio?”'], ['Tela 3', 'Print do carrossel com a figurinha de LINK para o post']],
       legenda: '(Stories não têm legenda: use os textos das figurinhas acima.)' },

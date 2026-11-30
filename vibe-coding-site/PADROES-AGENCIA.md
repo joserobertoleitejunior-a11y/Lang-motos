@@ -9,9 +9,9 @@
 ## 0. Contexto do projeto (preencher a cada novo projeto)
 
 ```
-Nome do projeto: Site da Vibe Coding Process (institucional + Arcade de letras com o jogo 3D Caça-bugs)
+Nome do projeto: Site da Vibe Coding Process (institucional + Arcade de letras com o jogo 3D Samurai)
 Cliente: a própria agência (José Roberto)
-Stack principal: Site estático (HTML/CSS/JS puro, módulos ES, sem build) + WebGL próprio (motor de letras) + jogo Caça-bugs 3D (Three.js, pacote gerado por `ferramentas/cacabugs`, carregado só quando o jogo abre)
+Stack principal: Site estático (HTML/CSS/JS puro, módulos ES, sem build) + WebGL próprio (motor de letras) + jogo Samurai 3D (Three.js, pacote gerado por `ferramentas/samurai`, carregado só quando o jogo abre)
 Repositório: github.com/joserobertoleitejunior-a11y/vibe-coding-process
 Ambiente de produção: GitHub Pages (ou Netlify, conectando este repositório ao site vibecodingprocess.netlify.app)
 Domínio(s) de produção: joserobertoleitejunior-a11y.github.io/vibe-coding-process (provisório até o domínio próprio)
@@ -136,7 +136,7 @@ Antes de escrever a primeira linha de funcionalidade:
 - [x] Nenhuma chave, senha ou token no código (o site não usa banco nem login; o painel admin do site antigo, com senha no navegador, **não** foi trazido)
 - [ ] Sentry: não plugado (site sem servidor e sem conta de cliente). Avaliar quando entrar o formulário com envio real
 - [x] Lint configurado (`npm run lint`, Biome)
-- [x] Testes de ponta a ponta (`npm test`): página sem rolagem lateral, portfólio, briefing → WhatsApp, arcade, Caça-bugs 3D
+- [x] Testes de ponta a ponta (`npm test`): página sem rolagem lateral, portfólio, briefing → WhatsApp, arcade, Samurai 3D
 - [x] Definido: site institucional da agência, sem multi-tenant
 - [ ] Definido: domínio próprio e conta do Google Search Console (ação do José)
 
@@ -165,7 +165,7 @@ Todo projeto com página voltada ao cliente final (não só ferramenta interna) 
 
 **Status neste projeto (site VCP)** — 2026-11-28:
 - ✅ `robots.txt`, `sitemap.xml`, meta description, Open Graph com `og:image` absoluta, `twitter:card`, dados estruturados (`ProfessionalService`), canonical e `lang`
-- ✅ Imagens como arquivos (portfólio em JPEG leve, com `loading="lazy"`); o jogo 3D é um arquivo separado, carregado só quando alguém abre o Caça-bugs
+- ✅ Imagens como arquivos (portfólio em JPEG leve, com `loading="lazy"`); o jogo 3D é um arquivo separado, carregado só quando alguém abre o Samurai
 - ⏳ Pendente (só o José pode fazer): Google Search Console, Google Meu Negócio, GA4 e domínio próprio. Ao trocar o endereço, atualizar canonical/og:url em `index.html`, `jogos.html`, `robots.txt` e `sitemap.xml`
 
 ## 10. Pedido/registro repetido (todo sistema que grava venda, pedido ou agendamento)
@@ -205,4 +205,4 @@ Checklist (nesta ordem):
 ### Registro
 **28/11/2026 — criação do site.** Testes: 6 ok. Lint: sem erros. Peso: página inicial leve (cubo e arcade só carregam perto da tela); Mundo 3D separado em `mundo/`.
 
-**30/11/2026 — portfólio e jogo 3D.** Mundo 3D em primeira pessoa saiu do site; entrou o Caça-bugs 3D (tiro visto de cima) no arcade, carregado só ao abrir o jogo. Portfólio refeito com as decisões do José: exemplos sem nome de cliente, cada cliente confirmado antes de publicar, Matriz em destaque. Frases do cubo: *Sai da caixa* e *A IA trabalha. Você vende.* (texto do cubo ajustado automaticamente à face).
+**30/11/2026 — portfólio e jogo 3D.** Mundo 3D em primeira pessoa saiu do site; entrou o Samurai 3D (katana e pedras, visto de cima, sem formas quadradas) no arcade, carregado só ao abrir o jogo. Portfólio refeito com as decisões do José: exemplos sem nome de cliente, cada cliente confirmado antes de publicar, Matriz em destaque. Frases do cubo: *Sai da caixa* e *A IA trabalha. Você vende.* (texto do cubo ajustado automaticamente à face).

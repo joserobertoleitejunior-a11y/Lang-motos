@@ -27,7 +27,7 @@ const LISTA = [
   { item: 'perfil', arquivo: 'perfil-cubo', w: 1000, h: 1000 },
   { item: 'perfil-limpo', arquivo: 'perfil-cubo-limpo', w: 1000, h: 1000 },
   { item: 'capa', arquivo: 'capa-facebook', w: 1640, h: 624 },
-  ...['projetos', 'arcade', 'caca-bugs', 'contato'].map((nome, n) => ({ item: 'destaque', n, arquivo: `destaque-${nome}`, w: 1080, h: 1920 })),
+  ...['projetos', 'arcade', 'samurai', 'contato'].map((nome, n) => ({ item: 'destaque', n, arquivo: `destaque-${nome}`, w: 1080, h: 1920 })),
   { item: 'post', arquivo: 'post-fixado-apresentacao', w: 1080, h: 1350 },
   ...Array.from({ length: 7 }, (_, n) => ({ item: 'slide', n, arquivo: `carrossel-${n + 1}`, w: 1080, h: 1350 })),
 ];

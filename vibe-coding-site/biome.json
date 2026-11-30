@@ -1,6 +1,6 @@
 {
   "$schema": "https://biomejs.dev/schemas/1.9.4/schema.json",
-  "files": { "include": ["assets/js/**", "tests/**"], "ignore": ["assets/js/arcade/jogos/cacabugs.bundle.js"] },
+  "files": { "include": ["assets/js/**", "tests/**"], "ignore": ["assets/js/arcade/jogos/samurai.bundle.js"] },
   "linter": { "enabled": true, "rules": { "recommended": true, "style": { "noParameterAssign": "off", "useTemplate": "off" }, "complexity": { "noForEach": "off" } } },
   "formatter": { "enabled": false }
 }

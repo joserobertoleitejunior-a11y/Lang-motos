@@ -2,7 +2,8 @@
  * Gera os vídeos verticais (1080x1920, 30 fps) quadro a quadro, sem chaves pagas.
  *
  *   node ferramentas/video/gerar-video.mjs caixa            -> marca/videos/sai-da-caixa.mp4
- *   node ferramentas/video/gerar-video.mjs cacabugs         -> marca/videos/cacabugs-3d.mp4
+ *   node ferramentas/video/gerar-video.mjs samurai          -> marca/videos/samurai-3d.mp4
+ *   node ferramentas/video/gerar-video.mjs samurai --cru    -> marca/videos/samurai-3d-sem-letras.mp4 (o desenho 3D sem o efeito de letras)
  *   node ferramentas/video/gerar-video.mjs motivos          -> marca/videos/3-motivos.mp4
  *   node ferramentas/video/gerar-video.mjs caixa --previa 1,4,9   -> só PNGs de conferência em marca/videos/previa/
  *
@@ -18,9 +19,10 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const raiz = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 const [cena = 'caixa', ...resto] = process.argv.slice(2);
+const cru = resto.includes('--cru');
 const iPrevia = resto.indexOf('--previa');
 const previas = iPrevia >= 0 ? resto[iPrevia + 1].split(',').map(Number) : null;
-const NOMES = { caixa: 'sai-da-caixa', cacabugs: 'cacabugs-3d', motivos: '3-motivos' };
+const NOMES = { caixa: 'sai-da-caixa', samurai: 'samurai-3d', motivos: '3-motivos' };
 const FPS = 30;
 
 const tipos = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png' };
@@ -35,7 +37,7 @@ const navegador = await chromium.launch({ args: ['--use-angle=swiftshader', '--e
 const pagina = await navegador.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
 const erros = [];
 pagina.on('pageerror', (e) => erros.push(String(e).slice(0, 200)));
-await pagina.goto(`http://127.0.0.1:${servidor.address().port}/ferramentas/video/quadro.html?cena=${cena}`);
+await pagina.goto(`http://127.0.0.1:${servidor.address().port}/ferramentas/video/quadro.html?cena=${cena}${cru ? '&cru=1' : ''}`);
 await pagina.waitForFunction(() => window.pronto, null, { timeout: 120000 });
 const duracao = await pagina.evaluate(() => window.duracao);
 
@@ -47,7 +49,7 @@ if (previas) {
     console.log('previa', t);
   }
 } else {
-  const saida = path.join(raiz, `marca/videos/${NOMES[cena]}.mp4`);
+  const saida = path.join(raiz, `marca/videos/${NOMES[cena]}${cru ? '-sem-letras' : ''}.mp4`);
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-vcodec', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-r', String(FPS), saida], { stdio: ['pipe', 'inherit', 'inherit'] });
   const total = Math.round(duracao * FPS);
   const inicio = Date.now();

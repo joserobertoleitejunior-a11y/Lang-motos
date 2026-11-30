@@ -12,9 +12,9 @@ import pong from './jogos/pong.js';
 import invasores from './jogos/invasores.js';
 import blocos from './jogos/blocos.js';
 import areia from './jogos/areia.js';
-import cacabugs from './jogos/cacabugs.js';
+import samurai from './jogos/samurai.js';
 
-export const JOGOS = [cacabugs, cobrinha, quebraBlocos, voo, blocos, invasores, pong, areia];
+export const JOGOS = [samurai, cobrinha, quebraBlocos, voo, blocos, invasores, pong, areia];
 
 const TECLAS = {
   ArrowLeft: 'esq', KeyA: 'esq', ArrowRight: 'dir', KeyD: 'dir', ArrowUp: 'cima', KeyW: 'cima',
@@ -35,6 +35,7 @@ function criarSom() {
     ponto: [880, 0.07, 'square', 0.05], batida: [330, 0.04, 'square', 0.04], pulo: [520, 0.08, 'triangle', 0.06],
     tiro: [1200, 0.05, 'sawtooth', 0.03], explosao: [90, 0.25, 'sawtooth', 0.06], perdeu: [140, 0.45, 'triangle', 0.08],
     linha: [660, 0.18, 'square', 0.05], inicio: [440, 0.12, 'triangle', 0.05],
+    corte: [1500, 0.09, 'sawtooth', 0.025], pegar: [740, 0.06, 'triangle', 0.05],
   };
   return {
     acordar() { if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (C) ctx = new C(); } if (ctx && ctx.state === 'suspended') ctx.resume(); },

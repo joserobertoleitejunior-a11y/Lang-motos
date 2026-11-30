@@ -3,7 +3,7 @@
 Site da **Vibe Coding Process**: soluções com IA para o comércio local, feito em Itapetininga-SP por Jose Roberto.
 
 - `index.html`: página principal (cubo de letras, soluções, projetos, arcade, quem faz e contato pelo WhatsApp)
-- `jogos.html`: VCP Arcade em tela cheia. Abra direto um jogo com `jogos.html#cacabugs`, `#blocos`, `#cobrinha`, `#voo`, `#invasores`, `#pong`, `#quebra-blocos` ou `#areia`
+- `jogos.html`: VCP Arcade em tela cheia. Abra direto um jogo com `jogos.html#samurai`, `#blocos`, `#cobrinha`, `#voo`, `#invasores`, `#pong`, `#quebra-blocos` ou `#areia`
 
 O site é estático: HTML, CSS e JavaScript puros, sem etapa de build.
 
@@ -35,14 +35,15 @@ npm run lint     # Biome
 
 **Netlify (recomendado para manter o endereço antigo):** os selos “Desenvolvido por Vibe Coding Process” dos sistemas dos clientes apontam para `vibecodingprocess.netlify.app`. No painel da Netlify, abra esse site → Site configuration → Build & deploy → *Link repository* → escolha este repositório (branch `main`, sem comando de build, pasta de publicação `.`). Depois troque o endereço nas tags `canonical`/`og:url` de `index.html` e `jogos.html`, em `robots.txt` e em `sitemap.xml`.
 
-## Atualizar o jogo Caça-bugs 3D
+## Atualizar o jogo Samurai 3D
 
-O código do jogo (Three.js) fica em `ferramentas/cacabugs/cacabugs.ts`. Para gerar de novo o pacote que o site carrega:
+O código do jogo (Three.js) fica em `ferramentas/samurai/`: `samurai.ts` (regras e controles), `modelos.ts` (o samurai, a katana e as peças de armadura) e `cenario.ts` (besouros, jardim, torii, lanternas). Tudo é feito de curvas, sem caixas. Para gerar de novo o pacote que o site carrega:
 
 ```bash
-cd ferramentas/cacabugs
+cd ferramentas/samurai
 npm install      # esbuild, three e typescript
-npm run build    # escreve assets/js/arcade/jogos/cacabugs.bundle.js
+npm run build    # escreve assets/js/arcade/jogos/samurai.bundle.js
+npm run vitrine  # monta ferramentas/samurai/vitrine.html, para ver o modelo de todos os lados
 ```
 
 Imagens e vídeos da marca: `ferramentas/gerar-marca.mjs` (imagens) e `ferramentas/video/` (vídeos).

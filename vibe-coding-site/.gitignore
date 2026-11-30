@@ -4,3 +4,5 @@ node_modules/
 *.log
 .DS_Store
 test-results/
+# gerado por "npm run vitrine" (ferramentas/samurai)
+ferramentas/samurai/vitrine.bundle.js

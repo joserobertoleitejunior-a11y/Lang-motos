@@ -21,7 +21,7 @@ IMAGENS = {
     'IMG_CAPA': ('capa-facebook.png', 820, 76),
     'D_PROJETOS': ('destaque-projetos.png', 140, 70),
     'D_ARCADE': ('destaque-arcade.png', 140, 70),
-    'D_CACABUGS': ('destaque-caca-bugs.png', 140, 70),
+    'D_SAMURAI': ('destaque-samurai.png', 140, 70),
     'D_CONTATO': ('destaque-contato.png', 140, 70),
 }
 

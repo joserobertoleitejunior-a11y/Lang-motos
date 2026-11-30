@@ -1,7 +1,7 @@
 /**
  * Testes de ponta a ponta (Playwright): npm test
  * Sobe um servidor local, abre o site no computador e no celular e confere o caminho principal:
- * página sem rolagem lateral, portfólio, briefing que gera a mensagem do WhatsApp, arcade e Caça-bugs 3D.
+ * página sem rolagem lateral, portfólio, briefing que gera a mensagem do WhatsApp, arcade e Samurai 3D.
  */
 import http from 'node:http';
 import fs from 'node:fs';
@@ -112,15 +112,15 @@ await teste('arcade: abre todos os jogos sem erro', async () => {
   await ctx.close();
 });
 
-await teste('Caça-bugs 3D: carrega, joga e os bugs aparecem', async () => {
+await teste('Samurai 3D: carrega, corta com a katana e os bugs aparecem', async () => {
   const { p, erros, ctx } = await pagina();
-  await p.goto(base + '/jogos.html#cacabugs');
+  await p.goto(base + '/jogos.html#samurai');
   await p.waitForFunction(() => window.__arcade && window.__arcade.estado === 'jogando', null, { timeout: 90000 });
   await p.keyboard.down('Space');
   await p.waitForTimeout(2500);
   await p.keyboard.up('Space');
-  const est = await p.evaluate(() => window.__cacabugs.estado());
-  assert.ok(est.onda >= 1 && est.hp > 0, JSON.stringify(est));
+  const est = await p.evaluate(() => window.__samurai.estado());
+  assert.ok(est.onda >= 1 && est.hp > 0 && est.golpes >= 1 && est.nochao >= 1, JSON.stringify(est));
   assert.deepEqual(erros, []);
   await ctx.close();
 });
