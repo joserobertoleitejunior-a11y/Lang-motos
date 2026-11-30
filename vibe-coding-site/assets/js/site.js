@@ -35,30 +35,31 @@ function whatsapp() {
 /* ---------- portfólio ---------- */
 function portfolio() {
   const visiveis = PROJETOS.filter((p) => p.mostrar !== false);
-  document.querySelectorAll('[data-total-projetos]').forEach((n) => { n.textContent = String(visiveis.length); });
   const grade = $('#grade-projetos');
   const filtros = $('#filtros');
   const grupos = GRUPOS.filter((g) => g.id === 'todos' || visiveis.some((p) => p.grupo === g.id));
   filtros.innerHTML = grupos.map((g, i) => `<button type="button" class="filtro" data-grupo="${g.id}" aria-pressed="${i === 0}">${esc(g.nome)}</button>`).join('');
+  function rodape(p) {
+    if (p.url) return `<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">Abrir projeto ↗</a>`;
+    return `<a href="#contato">${p.grupo === 'exemplos' ? 'Quero algo assim' : 'Quero ser avisado'} ↓</a>`;
+  }
   function desenhar(grupo) {
     const lista = visiveis.filter((p) => grupo === 'todos' || p.grupo === grupo);
     grade.innerHTML = lista.map((p) => `
-      <article class="projeto">
-        <figure><img src="assets/img/portfolio/${esc(p.imagem)}.jpg" alt="Página inicial do projeto ${esc(p.nome)}" loading="lazy" width="960" height="600"></figure>
+      <article class="projeto${p.destaque ? ' destaque' : ''}">
+        <figure>${p.selo ? `<span class="selo-card${p.destaque ? ' ouro' : ''}">${esc(p.selo)}</span>` : ''}<img src="assets/img/portfolio/${esc(p.imagem)}.jpg" alt="${p.url ? `Página inicial do projeto ${esc(p.nome)}` : `Ilustração do exemplo: ${esc(p.nome)}`}" loading="lazy" width="960" height="600"></figure>
         <div class="corpo">
           <span class="seg">${esc(p.segmento)}</span>
           <h3>${esc(p.nome)}</h3>
           <p>${esc(p.resumo)}</p>
           <div class="tags">${p.feito.map((f) => `<span>${esc(f)}</span>`).join('')}</div>
-          <div class="abrir">
-            ${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">Abrir projeto ↗</a>` : '<span class="breve">Link em breve</span>'}
-            <span class="cidade">${esc(p.cidade)}</span>
-          </div>
+          <div class="abrir">${rodape(p)}<span class="cidade">${esc(p.cidade)}</span></div>
         </div>
       </article>`).join('');
   }
   filtros.addEventListener('click', (e) => {
-    const b = e.target.closest('.filtro'); if (!b) return;
+    const b = e.target.closest('.filtro');
+    if (!b) return;
     filtros.querySelectorAll('.filtro').forEach((f) => f.setAttribute('aria-pressed', String(f === b)));
     desenhar(b.dataset.grupo);
   });

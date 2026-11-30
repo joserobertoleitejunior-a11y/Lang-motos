@@ -1,8 +1,7 @@
 /** O cubo dourado do topo, desenhado com letras. Arraste para girar. */
 import { criarLetras, prepararFonte } from './letras.js';
-import { desenharCubo } from './cubo.js';
+import { desenharCubo, FRASES_CUBO } from './cubo.js';
 
-const FACES = ['IA', 'VCP', 'APPS', 'BOTS', 'SITES', 'SP'];
 
 export async function iniciarHero(caixa, canvas, hud) {
   await prepararFonte();
@@ -72,7 +71,7 @@ export async function iniciarHero(caixa, canvas, hud) {
     }
     ctx.setTransform(ESC, 0, 0, ESC, 0, 0);
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
-    desenharCubo(ctx, { cx: W / 2, cy: H / 2, tamanho: 62, rotY, rotX, tempo, faces: FACES });
+    desenharCubo(ctx, { cx: W / 2, cy: H / 2, tamanho: 62, rotY, rotX, tempo, faces: FRASES_CUBO });
     letras.desenhar(fonte, vista(), tempo);
     if (++contador % 15 === 0) hud.textContent = `cubo ${(vy).toFixed(2)} rad/s · ${letras.info.letras.toLocaleString('pt-BR')} letras · ${letras.info.colunas}×${letras.info.linhas}`;
   }

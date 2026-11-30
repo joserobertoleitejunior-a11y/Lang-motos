@@ -1,7 +1,7 @@
 /**
  * Testes de ponta a ponta (Playwright): npm test
  * Sobe um servidor local, abre o site no computador e no celular e confere o caminho principal:
- * página sem rolagem lateral, portfólio, briefing que gera a mensagem do WhatsApp, arcade e Mundo 3D.
+ * página sem rolagem lateral, portfólio, briefing que gera a mensagem do WhatsApp, arcade e Caça-bugs 3D.
  */
 import http from 'node:http';
 import fs from 'node:fs';
@@ -56,18 +56,21 @@ for (const celular of [false, true]) {
   });
 }
 
-await teste('portfólio: todos os projetos com imagem e links seguros', async () => {
+await teste('portfólio: projetos, exemplos sem nome de cliente e links seguros', async () => {
   const { p, ctx } = await pagina();
   await p.goto(base + '/');
   const cards = await p.locator('.projeto').count();
-  const total = Number(await p.locator('[data-total-projetos]').first().textContent());
-  assert.ok(cards >= 8, `poucos projetos: ${cards}`);
-  assert.equal(cards, total);
-  const links = await p.locator('.projeto a').evaluateAll((as) => as.map((a) => [a.target, a.rel]));
+  assert.ok(cards >= 8, `poucos cartões: ${cards}`);
+  const links = await p.locator('.projeto a[href^="http"]').evaluateAll((as) => as.map((a) => [a.target, a.rel]));
+  assert.ok(links.length >= 4, 'projetos reais com link');
   for (const [t, r] of links) { assert.equal(t, '_blank'); assert.ok(r.includes('noopener')); }
   const imagens = await p.locator('.projeto img').evaluateAll((is) => is.map((i) => i.getAttribute('src')));
   for (const src of imagens) assert.ok(fs.existsSync(path.join(raiz, src)), `imagem faltando: ${src}`);
-  await p.locator('.filtro', { hasText: 'Beleza' }).click();
+  await p.locator('.filtro', { hasText: 'Exemplos' }).click();
+  assert.equal(await p.locator('.projeto').count(), 3);
+  const texto = (await p.locator('#grade-projetos').innerText()).toLowerCase();
+  for (const nome of ['rafael', 'nova era', 'miquira', 'comercial av', 'san comércio', 'confere aí', 'confere ai', 'val napoli', 'avante']) assert.ok(!texto.includes(nome), `não deveria aparecer: ${nome}`);
+  await p.locator('.filtro', { hasText: 'Em breve' }).click();
   assert.equal(await p.locator('.projeto').count(), 1);
   await ctx.close();
 });
@@ -97,11 +100,11 @@ await teste('arcade: abre todos os jogos sem erro', async () => {
   await p.goto(base + '/jogos.html');
   await p.waitForFunction(() => window.__arcade, null, { timeout: 20000 });
   const n = await p.evaluate(() => window.__arcade.jogos.length);
-  assert.ok(n >= 7);
+  assert.ok(n >= 8);
   for (let i = 0; i < n; i++) {
     await p.evaluate((i) => window.__arcade.iniciar(i), i);
     await p.keyboard.press('Space');
-    await p.waitForTimeout(400);
+    await p.waitForTimeout(600);
     const estado = await p.evaluate(() => window.__arcade.estado);
     assert.ok(['jogando', 'fim'].includes(estado), `jogo ${i}: ${estado}`);
   }
@@ -109,13 +112,15 @@ await teste('arcade: abre todos os jogos sem erro', async () => {
   await ctx.close();
 });
 
-await teste('Mundo 3D: carrega e tem o caminho de volta ao site', async () => {
+await teste('Caça-bugs 3D: carrega, joga e os bugs aparecem', async () => {
   const { p, erros, ctx } = await pagina();
-  await p.goto(base + '/mundo/?teste=1&q=baixa');
-  await p.waitForFunction(() => window.__vcp, null, { timeout: 90000 });
-  assert.equal(await p.locator('#bvoltar').getAttribute('href'), '../');
-  const quadros = await p.evaluate(() => window.__vcp.quadros.quadros.length);
-  assert.ok(quadros >= 10, `quadros: ${quadros}`);
+  await p.goto(base + '/jogos.html#cacabugs');
+  await p.waitForFunction(() => window.__arcade && window.__arcade.estado === 'jogando', null, { timeout: 90000 });
+  await p.keyboard.down('Space');
+  await p.waitForTimeout(2500);
+  await p.keyboard.up('Space');
+  const est = await p.evaluate(() => window.__cacabugs.estado());
+  assert.ok(est.onda >= 1 && est.hp > 0, JSON.stringify(est));
   assert.deepEqual(erros, []);
   await ctx.close();
 });

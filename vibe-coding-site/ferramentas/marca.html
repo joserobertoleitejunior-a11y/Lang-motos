@@ -25,7 +25,7 @@
 <body>
 <script type="module">
 import { criarLetras, prepararFonte } from '../assets/js/letras.js';
-import { desenharCubo } from '../assets/js/cubo.js';
+import { desenharCubo, FRASES_CUBO } from '../assets/js/cubo.js';
 
 const q = new URLSearchParams(location.search);
 const item = q.get('item') || 'perfil';
@@ -33,7 +33,7 @@ const n = Number(q.get('n') || 0);
 const guia = q.has('guia');
 const W = innerWidth, H = innerHeight;
 const OURO = '#e4c97e';
-const FACES = ['IA', 'VCP', 'APPS', 'BOTS', 'SITES', 'SP'];
+const FACES = FRASES_CUBO;
 
 await document.fonts.ready;
 await Promise.all(['900 40px "Barlow Condensed"', '600 40px "Barlow Condensed"', 'italic 600 40px "Cormorant Garamond"', '400 20px "Barlow"'].map((f) => document.fonts.load(f)));
@@ -114,9 +114,9 @@ if (item === 'capa') {
   el('', `left:${W * 0.6}px;top:0;width:${W * 0.22}px;height:${H}px;background:radial-gradient(ellipse at center, rgba(5,5,5,.88), rgba(5,5,5,0) 70%)`);
   cuboVetorial(W * 0.718, H * 0.5, H * 0.18, { espessura: 1.5, veu: 0.1 });
   el('Vibe Coding Process', `left:${W * 0.185}px;top:${H * 0.2}px;font-size:${H * 0.037}px`, 'ab rot');
-  el('Soluções com IA', `left:${W * 0.18}px;top:${H * 0.28}px;font-size:${H * 0.17}px;white-space:nowrap`, 'ab it');
-  el('para o comércio local', `left:${W * 0.185}px;top:${H * 0.53}px;font-size:${H * 0.108}px;letter-spacing:.02em;white-space:nowrap`, 'ab cond');
-  el('Sites · WhatsApp com IA · Apps · Vídeos', `left:${W * 0.186}px;top:${H * 0.74}px;font-size:${H * 0.034}px;letter-spacing:.14em;color:var(--creme-2)`, 'ab mono');
+  el('Sai da caixa.', `left:${W * 0.18}px;top:${H * 0.27}px;font-size:${H * 0.2}px;white-space:nowrap`, 'ab it');
+  el('A IA trabalha. Você vende.', `left:${W * 0.185}px;top:${H * 0.56}px;font-size:${H * 0.088}px;letter-spacing:.02em;white-space:nowrap`, 'ab cond');
+  el('Soluções com IA para o comércio local', `left:${W * 0.186}px;top:${H * 0.76}px;font-size:${H * 0.031}px;letter-spacing:.12em;color:var(--creme-2);white-space:nowrap`, 'ab mono');
   if (guia) {
     const larg = H * 16 / 9;
     el('', `left:${(W - larg) / 2}px;top:0;width:${larg}px;height:${H}px;box-sizing:border-box`, 'guia');
@@ -132,7 +132,7 @@ if (item === 'destaque') {
       c.fillStyle = OURO;
       spr.forEach((l, i) => [...l].forEach((ch, j) => { if (ch === 'X') c.fillRect(ox + j * t + 2, oy + i * t + 2, t - 4, t - 4); }));
     } },
-    { nome: 'Mundo 3D', desenhar(c) { c.beginPath(); c.moveTo(-290, 190); c.lineTo(-120, -80); c.lineTo(-30, 50); c.lineTo(90, -160); c.lineTo(290, 190); c.closePath(); c.stroke(); c.beginPath(); c.arc(-170, -170, 52, 0, Math.PI * 2); c.stroke(); } },
+    { nome: 'Caça-bugs', desenhar(c) { c.beginPath(); c.arc(0, -20, 200, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.arc(0, -20, 70, 0, Math.PI * 2); c.stroke(); [[-300, -20, -130, -20], [130, -20, 300, -20], [0, -230, 0, -90], [0, 50, 0, 190]].forEach(([x1, y1, x2, y2]) => { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); }); c.fillStyle = OURO; c.beginPath(); c.arc(0, -20, 16, 0, Math.PI * 2); c.fill(); } },
     { nome: 'Contato', desenhar(c) {
       c.beginPath(); c.roundRect(-250, -200, 500, 340, 80); c.stroke();
       c.beginPath(); c.moveTo(-130, 140); c.lineTo(-190, 245); c.lineTo(-20, 140); c.stroke();
@@ -159,10 +159,11 @@ if (item === 'post') {
   el('', `left:0;right:0;top:0;height:${H * 0.62}px;background:radial-gradient(ellipse at 50% 50%, rgba(5,5,5,.94) 0%, rgba(5,5,5,.8) 35%, rgba(5,5,5,0) 70%)`);
   cuboVetorial(W / 2, H * 0.3, W * 0.17, { espessura: 1.6, veu: 0.1 });
   el('', 'inset:0;background:linear-gradient(180deg, rgba(8,8,8,0) 38%, rgba(8,8,8,.95) 58%)');
-  el('Vibe Coding Process', `left:0;right:0;text-align:center;top:${H * 0.575}px;font-size:34px`, 'ab rot');
-  el('Soluções com IA<br><span class="cond" style="font-size:.7em;letter-spacing:.02em;font-style:normal">para o comércio local</span>', `left:60px;right:60px;text-align:center;top:${H * 0.625}px;font-size:118px`, 'ab it');
-  el('Sites · WhatsApp com IA · Apps · Vídeos', `left:0;right:0;text-align:center;top:${H * 0.87}px;font-size:30px;letter-spacing:.14em;color:var(--creme-2)`, 'ab mono');
-  el('Itapetininga · SP', `left:0;right:0;text-align:center;top:${H * 0.92}px;font-size:26px;letter-spacing:.3em`, 'ab rot');
+  el('Vibe Coding Process', `left:0;right:0;text-align:center;top:${H * 0.575}px;font-size:32px`, 'ab rot');
+  el('Sai da caixa.', `left:0;right:0;text-align:center;top:${H * 0.62}px;font-size:176px`, 'ab it');
+  el('A IA trabalha. Você vende.', `left:0;right:0;text-align:center;top:${H * 0.775}px;font-size:76px;letter-spacing:.02em`, 'ab cond');
+  el('Soluções com IA para o comércio local', `left:0;right:0;text-align:center;top:${H * 0.875}px;font-size:28px;letter-spacing:.12em;color:var(--creme-2)`, 'ab mono');
+  el('Itapetininga · SP', `left:0;right:0;text-align:center;top:${H * 0.925}px;font-size:26px;letter-spacing:.3em`, 'ab rot');
 }
 
 if (item === 'slide') {

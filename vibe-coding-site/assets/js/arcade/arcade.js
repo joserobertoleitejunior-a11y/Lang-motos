@@ -4,7 +4,7 @@
  * mouse, toque e botões na tela), laço de jogo, recordes e som.
  */
 import { criarLetras, prepararFonte } from '../letras.js';
-import { desenharCubo } from '../cubo.js';
+import { desenharCubo, FRASES_CUBO } from '../cubo.js';
 import cobrinha from './jogos/cobrinha.js';
 import quebraBlocos from './jogos/quebra-blocos.js';
 import voo from './jogos/voo.js';
@@ -12,8 +12,9 @@ import pong from './jogos/pong.js';
 import invasores from './jogos/invasores.js';
 import blocos from './jogos/blocos.js';
 import areia from './jogos/areia.js';
+import cacabugs from './jogos/cacabugs.js';
 
-export const JOGOS = [cobrinha, quebraBlocos, voo, blocos, invasores, pong, areia];
+export const JOGOS = [cacabugs, cobrinha, quebraBlocos, voo, blocos, invasores, pong, areia];
 
 const TECLAS = {
   ArrowLeft: 'esq', KeyA: 'esq', ArrowRight: 'dir', KeyD: 'dir', ArrowUp: 'cima', KeyW: 'cima',
@@ -124,7 +125,7 @@ function cenaMenu() {
     },
     desenhar(ctx, w, h, t) {
       ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
-      desenharCubo(ctx, { cx: w / 2, cy: h / 2 + 2, tamanho: h * 0.36, rotY: ang, rotX: angX, tempo: t, faces: ['IA', 'VCP', 'APPS', 'JOGUE', 'SITES', 'BOTS'] });
+      desenharCubo(ctx, { cx: w / 2, cy: h / 2 + 2, tamanho: h * 0.36, rotY: ang, rotX: angX, tempo: t, faces: FRASES_CUBO });
     },
   };
 }
@@ -162,6 +163,7 @@ export async function criarArcade(raiz, opcoes = {}) {
     get deslize() { return entrada.api.deslize; }, get toque() { return entrada.api.toque; },
     ponteiro: entrada.ponteiro,
     get tempo() { return tempo; },
+    get fps() { return fps; },
     get ferramenta() { return ferramenta; },
     pontuar(n) { pontos += n; },
     get pontos() { return pontos; },
@@ -204,10 +206,22 @@ export async function criarArcade(raiz, opcoes = {}) {
     }
   }
 
-  function iniciar(i) {
+  async function iniciar(i) {
+    const escolhido = JOGOS[i];
     som.acordar(); som.tocar('inicio');
-    jogoAtual = JOGOS[i];
-    cena = { w: jogoAtual.w, h: jogoAtual.h };
+    instancia?.destruir?.(); instancia = null;
+    if (escolhido.carregar && !escolhido.criar) {
+      estado = 'carregando';
+      dom.menu.hidden = true; dom.fim.hidden = true; dom.pausa.hidden = true;
+      api.aviso('Carregando o jogo…');
+      try { Object.assign(escolhido, await escolhido.carregar()); }
+      catch (e) { console.error(e); voltarMenu(); api.aviso('Não foi possível carregar este jogo agora.'); return; }
+      api.aviso('');
+    }
+    jogoAtual = escolhido;
+    const retrato = dom.letras.clientHeight > dom.letras.clientWidth * 1.05;
+    const tam = jogoAtual.tamanho ? jogoAtual.tamanho(retrato) : { w: jogoAtual.w, h: jogoAtual.h };
+    cena = { w: tam.w, h: tam.h };
     pontos = 0; vidas = null; api.aviso('');
     entrada.zerar();
     montarPad(jogoAtual);
@@ -216,11 +230,13 @@ export async function criarArcade(raiz, opcoes = {}) {
     dom.menu.hidden = true; dom.pausa.hidden = true; dom.fim.hidden = true;
     dom.nome.textContent = jogoAtual.nome;
     dom.dica.textContent = toqueGrosso ? jogoAtual.dicaToque || jogoAtual.dica : jogoAtual.dica;
+    calcularVista(); posicionarCru();
     raiz.focus({ preventScroll: true });
     opcoes.aoIniciar?.(jogoAtual.id);
   }
 
   function voltarMenu() {
+    instancia?.destruir?.();
     estado = 'menu'; jogoAtual = null; instancia = null; cena = cenaMenu();
     dom.menu.hidden = false; dom.pausa.hidden = true; dom.fim.hidden = true; dom.pad.hidden = true; dom.ferramentas.hidden = true;
     dom.nome.textContent = 'escolha um jogo'; dom.dica.textContent = ''; api.aviso('');

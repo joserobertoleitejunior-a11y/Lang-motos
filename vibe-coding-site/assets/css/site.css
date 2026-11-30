@@ -117,6 +117,9 @@ body::before { content: ''; position: fixed; inset: 0 0 auto; height: env(safe-a
 .filtro[aria-pressed='true'] { background: var(--ouro); border-color: var(--ouro); color: #120d02; }
 .grade-projetos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .projeto { background: var(--preto-3); border: 1px solid var(--linha); border-radius: var(--raio); overflow: hidden; display: flex; flex-direction: column; min-width: 0; transition: border-color 0.25s, transform 0.25s; }
+.projeto.destaque { border-color: rgba(201, 168, 76, 0.55); }
+.selo-card { position: absolute; left: 12px; top: 12px; z-index: 1; font-family: var(--f-rotulo); font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; font-size: 0.74rem; padding: 5px 11px; border-radius: 999px; background: rgba(8, 8, 8, 0.82); border: 1px solid rgba(228, 201, 126, 0.5); color: var(--ouro-claro); }
+.selo-card.ouro { background: var(--ouro); color: #120d02; border-color: var(--ouro); }
 .projeto:hover { border-color: rgba(201, 168, 76, 0.55); transform: translateY(-2px); }
 .projeto figure { margin: 0; aspect-ratio: 16 / 10; background: #000; overflow: hidden; position: relative; }
 .projeto img { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform 0.6s; }
@@ -130,15 +133,14 @@ body::before { content: ''; position: fixed; inset: 0 0 auto; height: env(safe-a
 .projeto .abrir { margin-top: auto; padding-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-family: var(--f-rotulo); font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; font-size: 0.84rem; }
 .projeto .abrir a { text-decoration: none; color: var(--ouro-claro); }
 .projeto .abrir a:hover { text-decoration: underline; }
-.projeto .abrir .breve { color: var(--creme-3); }
 .projeto .cidade { color: var(--creme-3); font-weight: 600; letter-spacing: 0.12em; }
 
 /* arcade e mundo */
 .duas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-top: 22px; }
 .mundo-chamada { color: var(--creme); text-decoration: none; position: relative; border-radius: 20px; overflow: hidden; border: 1px solid rgba(201, 168, 76, 0.3); min-height: 320px; display: flex; align-items: flex-end; background: #000; }
 .mundo-chamada img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.9; }
-.mundo-chamada::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 30%, rgba(0, 0, 0, 0.88)); }
-.mundo-chamada .texto { display: block; position: relative; z-index: 1; padding: clamp(18px, 3vw, 34px); max-width: 560px; }
+.mundo-chamada::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.72) 42%, rgba(0, 0, 0, 0.94) 100%); }
+.mundo-chamada .texto { display: block; position: relative; z-index: 1; padding: clamp(18px, 3vw, 34px); max-width: 560px; text-shadow: 0 1px 14px #000, 0 0 5px #000; }
 .mundo-chamada:hover .bt { border-color: var(--ouro-claro); color: var(--ouro-claro); }
 .mundo-chamada .rotulo { display: block; }
 .mundo-chamada h3 { font-family: var(--f-display); font-style: italic; font-size: clamp(1.8rem, 3.6vw, 2.6rem); margin: 6px 0 8px; line-height: 1.02; }
@@ -244,6 +246,7 @@ fieldset.campo { border: 0; padding: 0; margin: 0; }
 .arc:fullscreen .arc-tela { flex: 1; aspect-ratio: auto; }
 
 /* ---------- responsivo ---------- */
+@media (min-width: 981px) { .projeto.destaque { grid-column: span 3; flex-direction: row; } .projeto.destaque figure { flex: 0 0 52%; aspect-ratio: auto; } }
 @media (max-width: 980px) {
   .hero .miolo { grid-template-columns: minmax(0, 1fr); }
   .vitrine { aspect-ratio: 1 / 0.8; }
@@ -273,3 +276,6 @@ fieldset.campo { border: 0; padding: 0; margin: 0; }
   .hero-acoes .bt { flex: 1 1 auto; }
   .vitrine .hud span:last-child { display: none; }
 }
+
+/* cartões do jogo e do arcade: no celular o texto é alto, então o cartão cresce para a imagem aparecer acima dele */
+@media (max-width: 760px) { .mundo-chamada { min-height: 440px; } }

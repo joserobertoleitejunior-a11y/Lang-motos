@@ -1,7 +1,7 @@
 /**
  * Motor de letras da Vibe Coding Process.
  * Recebe um canvas 2D comum (o "desenho") e o transforma em letras coloridas,
- * no mesmo estilo do Mundo VCP 3D: cada célula da tela vira um caractere
+ * no estilo de letras da Vibe Coding Process: cada célula da tela vira um caractere
  * escolhido pela intensidade e pela direção das bordas do desenho.
  * WebGL 1, sem dependências.
  */
