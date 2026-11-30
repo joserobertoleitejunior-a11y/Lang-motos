@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Gerador das imagens da marca</title>
+<!--
+  Gera as imagens do Instagram e do Facebook da Vibe Coding Process, no tamanho exato da janela.
+  Uso: node ferramentas/gerar-marca.mjs   (ou abra marca.html?item=perfil com a janela em 1000x1000)
+  Itens: perfil, perfil-limpo, capa, destaque (n=0..3), post (apresentação), slide (n=0..6)
+-->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Barlow:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&display=swap">
+<link rel="stylesheet" href="../assets/css/site.css">
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; background: #080808; overflow: hidden; }
+  body { position: relative; font-family: var(--f-texto); color: var(--creme); }
+  canvas.fundo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .ab { position: absolute; }
+  .rot { font-family: var(--f-rotulo); font-weight: 700; letter-spacing: 0.32em; text-transform: uppercase; color: var(--ouro); }
+  .it { font-family: var(--f-display); font-style: italic; font-weight: 600; color: var(--creme); line-height: 1; }
+  .cond { font-family: var(--f-rotulo); font-weight: 800; text-transform: uppercase; color: var(--ouro-claro); line-height: 1; }
+  .mono { font-family: var(--f-mono); }
+  .guia { position: absolute; pointer-events: none; border: 2px dashed rgba(255, 60, 60, 0.9); }
+</style>
+</head>
+<body>
+<script type="module">
+import { criarLetras, prepararFonte } from '../assets/js/letras.js';
+import { desenharCubo } from '../assets/js/cubo.js';
+
+const q = new URLSearchParams(location.search);
+const item = q.get('item') || 'perfil';
+const n = Number(q.get('n') || 0);
+const guia = q.has('guia');
+const W = innerWidth, H = innerHeight;
+const OURO = '#e4c97e';
+const FACES = ['IA', 'VCP', 'APPS', 'BOTS', 'SITES', 'SP'];
+
+await document.fonts.ready;
+await Promise.all(['900 40px "Barlow Condensed"', '600 40px "Barlow Condensed"', 'italic 600 40px "Cormorant Garamond"', '400 20px "Barlow"'].map((f) => document.fonts.load(f)));
+await prepararFonte();
+
+/** Camada de letras: desenha o campo (e o desenho 2D em `fonte`, se houver) como caracteres. */
+function camadaLetras({ celula, fundo = 0.6, fonte = null, cor = [0.42, 0.33, 0.12] }) {
+  const cv = document.createElement('canvas');
+  cv.className = 'fundo';
+  document.body.prepend(cv);
+  const letras = criarLetras(cv, { celula, fundo, corFundo: cor, preservar: true });
+  letras.desenhar(fonte, fonte ? { x: 0, y: 0, w: W, h: H } : null, 3);
+  return letras;
+}
+
+/** Desenho 2D do cubo em uma tela do tamanho da imagem (escala 2 para suavizar a amostragem). */
+function desenhoCubo(cx, cy, tamanho, extra = {}) {
+  const S = 2;
+  const f = document.createElement('canvas');
+  f.width = W * S; f.height = H * S;
+  const ctx = f.getContext('2d');
+  ctx.setTransform(S, 0, 0, S, 0, 0);
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  desenharCubo(ctx, { cx, cy, tamanho, rotY: 0.62, rotX: 0.4, tempo: 2, faces: FACES, ...extra });
+  return f;
+}
+
+function el(html, css = '', cls = 'ab') {
+  const d = document.createElement('div');
+  d.className = cls; d.style.cssText = css; d.innerHTML = html;
+  document.body.appendChild(d);
+  return d;
+}
+const vinheta = (forca = 0.75) => el('', `inset:0;background:radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,${forca}))`);
+
+/* ---------- itens ---------- */
+/** Cubo vetorial sobre uma camada transparente (nítido em qualquer tamanho). */
+function cuboVetorial(cx, cy, tamanho, extra = {}) {
+  const cv = document.createElement('canvas');
+  cv.className = 'fundo'; cv.width = W; cv.height = H;
+  document.body.appendChild(cv);
+  const ctx = cv.getContext('2d');
+  desenharCubo(ctx, { cx, cy, tamanho, rotY: 0.62, rotX: 0.4, tempo: 2, faces: FACES, ...extra });
+  return ctx;
+}
+const circuloGuia = () => guia && el('', `left:${W * 0.08}px;top:${W * 0.08}px;width:${W * 0.84}px;height:${W * 0.84}px;border-radius:50%`, 'guia');
+
+if (item === 'perfil') {
+  // recomendada: campo de letras ao fundo + cubo vetorial nítido na frente (lê bem até em 60 px)
+  camadaLetras({ celula: 12, fundo: 1.2, cor: [0.72, 0.56, 0.2] });
+  el('', 'inset:0;background:radial-gradient(circle at 50% 50%, rgba(5,5,5,.96) 0%, rgba(5,5,5,.86) 36%, rgba(5,5,5,.2) 60%, rgba(5,5,5,0) 78%)');
+  cuboVetorial(W / 2, H / 2 + 6, W * 0.205, { espessura: 1.7, veu: 0.1 });
+  circuloGuia();
+}
+
+if (item === 'perfil-limpo') {
+  const cv = document.createElement('canvas');
+  cv.className = 'fundo'; cv.width = W; cv.height = H;
+  document.body.prepend(cv);
+  const ctx = cv.getContext('2d');
+  const g = ctx.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, W * 0.75);
+  g.addColorStop(0, '#17140c'); g.addColorStop(1, '#050505');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  cuboVetorial(W / 2, H / 2 + 6, W * 0.205, { espessura: 1.5, veu: 0.12 });
+  circuloGuia();
+}
+
+if (item === 'perfil-letras') {
+  // o próprio cubo feito de letras (mais artística, menos legível em tamanho pequeno)
+  camadaLetras({ celula: 10, fundo: 0.5, fonte: desenhoCubo(W / 2, H / 2 + 4, W * 0.2, { espessura: 1.9, veu: 0.05 }) });
+  circuloGuia();
+}
+
+if (item === 'capa') {
+  // o Facebook mostra no celular só a faixa central (16:9): tudo importante fica entre 16% e 84% da largura
+  camadaLetras({ celula: 8, fundo: 1.25, cor: [0.72, 0.56, 0.2] });
+  el('', 'inset:0;background:linear-gradient(90deg, rgba(8,8,8,.97) 0%, rgba(8,8,8,.93) 40%, rgba(8,8,8,.35) 64%, rgba(8,8,8,.1) 100%)');
+  el('', `left:${W * 0.6}px;top:0;width:${W * 0.22}px;height:${H}px;background:radial-gradient(ellipse at center, rgba(5,5,5,.88), rgba(5,5,5,0) 70%)`);
+  cuboVetorial(W * 0.718, H * 0.5, H * 0.18, { espessura: 1.5, veu: 0.1 });
+  el('Vibe Coding Process', `left:${W * 0.185}px;top:${H * 0.2}px;font-size:${H * 0.037}px`, 'ab rot');
+  el('Soluções com IA', `left:${W * 0.18}px;top:${H * 0.28}px;font-size:${H * 0.17}px;white-space:nowrap`, 'ab it');
+  el('para o comércio local', `left:${W * 0.185}px;top:${H * 0.53}px;font-size:${H * 0.108}px;letter-spacing:.02em;white-space:nowrap`, 'ab cond');
+  el('Sites · WhatsApp com IA · Apps · Vídeos', `left:${W * 0.186}px;top:${H * 0.74}px;font-size:${H * 0.034}px;letter-spacing:.14em;color:var(--creme-2)`, 'ab mono');
+  if (guia) {
+    const larg = H * 16 / 9;
+    el('', `left:${(W - larg) / 2}px;top:0;width:${larg}px;height:${H}px;box-sizing:border-box`, 'guia');
+  }
+}
+
+if (item === 'destaque') {
+  const DEST = [
+    { nome: 'Projetos', desenhar(c) { c.strokeRect(-250, -190, 500, 330); c.beginPath(); c.moveTo(-250, -110); c.lineTo(250, -110); c.stroke(); c.beginPath(); c.moveTo(0, 140); c.lineTo(0, 215); c.moveTo(-120, 215); c.lineTo(120, 215); c.stroke(); c.fillStyle = OURO; c.fillRect(-205, -70, 190, 150); c.fillRect(30, -60, 170, 26); c.fillRect(30, -5, 170, 26); c.fillRect(30, 50, 110, 26); } },
+    { nome: 'Arcade', desenhar(c) {
+      const spr = ['..X.....X..', '...X...X...', '..XXXXXXX..', '.XX.XXX.XX.', 'XXXXXXXXXXX', 'X.XXXXXXX.X', 'X.X.....X.X', '...XX.XX...'];
+      const t = 40, ox = -(11 * t) / 2, oy = -(8 * t) / 2 - 10;
+      c.fillStyle = OURO;
+      spr.forEach((l, i) => [...l].forEach((ch, j) => { if (ch === 'X') c.fillRect(ox + j * t + 2, oy + i * t + 2, t - 4, t - 4); }));
+    } },
+    { nome: 'Mundo 3D', desenhar(c) { c.beginPath(); c.moveTo(-290, 190); c.lineTo(-120, -80); c.lineTo(-30, 50); c.lineTo(90, -160); c.lineTo(290, 190); c.closePath(); c.stroke(); c.beginPath(); c.arc(-170, -170, 52, 0, Math.PI * 2); c.stroke(); } },
+    { nome: 'Contato', desenhar(c) {
+      c.beginPath(); c.roundRect(-250, -200, 500, 340, 80); c.stroke();
+      c.beginPath(); c.moveTo(-130, 140); c.lineTo(-190, 245); c.lineTo(-20, 140); c.stroke();
+      c.fillStyle = OURO; [-110, 0, 110].forEach((x) => { c.beginPath(); c.arc(x, -30, 28, 0, Math.PI * 2); c.fill(); });
+    } },
+  ];
+  camadaLetras({ celula: 12, fundo: 0.45 });
+  vinheta(0.9);
+  const cv = document.createElement('canvas');
+  cv.className = 'fundo'; cv.width = W; cv.height = H;
+  document.body.appendChild(cv);
+  const c = cv.getContext('2d');
+  c.translate(W / 2, H / 2);
+  c.fillStyle = 'rgba(8,8,8,0.82)'; c.beginPath(); c.arc(0, 0, 455, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = 'rgba(201,168,76,0.55)'; c.lineWidth = 8; c.beginPath(); c.arc(0, 0, 455, 0, Math.PI * 2); c.stroke();
+  c.strokeStyle = OURO; c.lineWidth = 34; c.lineJoin = 'round'; c.lineCap = 'round';
+  DEST[n].desenhar(c);
+  window.__nome = DEST[n].nome;
+  if (guia) el('', `left:0;top:${(H - W) / 2}px;width:${W}px;height:${W}px;border-radius:50%;box-sizing:border-box`, 'guia');
+}
+
+if (item === 'post') {
+  camadaLetras({ celula: 10, fundo: 1.2, cor: [0.72, 0.56, 0.2] });
+  el('', `left:0;right:0;top:0;height:${H * 0.62}px;background:radial-gradient(ellipse at 50% 50%, rgba(5,5,5,.94) 0%, rgba(5,5,5,.8) 35%, rgba(5,5,5,0) 70%)`);
+  cuboVetorial(W / 2, H * 0.3, W * 0.17, { espessura: 1.6, veu: 0.1 });
+  el('', 'inset:0;background:linear-gradient(180deg, rgba(8,8,8,0) 38%, rgba(8,8,8,.95) 58%)');
+  el('Vibe Coding Process', `left:0;right:0;text-align:center;top:${H * 0.575}px;font-size:34px`, 'ab rot');
+  el('Soluções com IA<br><span class="cond" style="font-size:.7em;letter-spacing:.02em;font-style:normal">para o comércio local</span>', `left:60px;right:60px;text-align:center;top:${H * 0.625}px;font-size:118px`, 'ab it');
+  el('Sites · WhatsApp com IA · Apps · Vídeos', `left:0;right:0;text-align:center;top:${H * 0.87}px;font-size:30px;letter-spacing:.14em;color:var(--creme-2)`, 'ab mono');
+  el('Itapetininga · SP', `left:0;right:0;text-align:center;top:${H * 0.92}px;font-size:26px;letter-spacing:.3em`, 'ab rot');
+}
+
+if (item === 'slide') {
+  const S = [
+    { capa: true, titulo: '5 perguntas para fazer ao seu site <em>antes de vender online</em>', rodape: 'Arraste para o lado →' },
+    { num: '1', titulo: 'O painel é protegido <em>de verdade?</em>', texto: 'O login precisa ser conferido no servidor. Esconder o link do painel não protege nada: quem digita o endereço entra.' },
+    { num: '2', titulo: 'Quem calcula <em>o preço?</em>', texto: 'O servidor recalcula tudo. Se o preço viaja pelo navegador, qualquer pessoa consegue mudar antes de pedir.' },
+    { num: '3', titulo: 'Onde ficam <em>as chaves?</em>', texto: 'Senhas e chaves de API ficam guardadas no servidor. No código do site, qualquer um consegue ler.' },
+    { num: '4', titulo: 'Quem confirma <em>o pagamento?</em>', texto: 'Só o banco ou o gateway de pagamento. Um botão no site nunca prova que o dinheiro entrou.' },
+    { num: '5', titulo: 'O cupom tem <em>limite?</em>', texto: 'Cupom sem limite vira prejuízo. Cada código deve valer uma vez por pessoa, com data de validade.' },
+    { final: true, titulo: 'Qual dessas você <em>nunca tinha pensado?</em>', texto: 'Comente o número. Salve este post e mande para quem tem loja online.' },
+  ][n];
+  camadaLetras({ celula: 10, fundo: S.capa || S.final ? 1.2 : 0.5, cor: [0.72, 0.56, 0.2] });
+  if (!S.capa && !S.final) el('', 'inset:0;background:rgba(8,8,8,.78)');
+  else {
+    el('', `left:0;right:0;top:0;height:${H * 0.6}px;background:radial-gradient(ellipse at 50% ${S.capa ? 50 : 46}%, rgba(5,5,5,.94) 0%, rgba(5,5,5,.8) 35%, rgba(5,5,5,0) 70%)`);
+    cuboVetorial(W / 2, H * (S.capa ? 0.3 : 0.28), W * (S.capa ? 0.16 : 0.125), { espessura: 1.5, veu: 0.1 });
+    el('', 'inset:0;background:linear-gradient(180deg, rgba(8,8,8,0) 38%, rgba(8,8,8,.95) 58%)');
+  }
+  if (S.num) el(S.num, `left:50px;top:40px;font-size:700px;color:rgba(201,168,76,.16);font-weight:900`, 'ab cond');
+  el('Vibe Coding Process', 'left:70px;top:70px;font-size:26px', 'ab rot');
+  const topo = S.capa || S.final ? H * 0.58 : H * 0.36;
+  el(S.titulo.replace(/<em>/g, '<span style="color:var(--ouro-claro)">').replace(/<\/em>/g, '</span>'), `left:70px;right:70px;top:${topo}px;font-size:${S.capa ? 104 : 96}px`, 'ab it');
+  if (S.texto) el(S.texto, `left:70px;right:90px;top:${topo + (S.final ? 330 : 360)}px;font-size:40px;line-height:1.4;color:var(--creme-2)`);
+  if (S.rodape) el(S.rodape, `left:70px;bottom:70px;font-size:30px;letter-spacing:.2em`, 'ab rot');
+  el('@vibecodingprocess', 'right:70px;bottom:70px;font-size:26px;color:var(--creme-3)', 'ab mono');
+  el(`${n + 1} / 7`, 'left:70px;bottom:70px;font-size:26px;color:var(--creme-3);' + (S.rodape ? 'display:none' : ''), 'ab mono');
+}
+
+window.pronto = true;
+</script>
+</body>
+</html>

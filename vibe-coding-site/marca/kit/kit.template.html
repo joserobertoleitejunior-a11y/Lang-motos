@@ -1,0 +1,323 @@
+<title>Kit Instagram VCP</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=Cormorant+Garamond:ital,wght@1,600&display=swap">
+<style>
+/* Layout: página escura em coluna única de leitura (feita para o celular), seções separadas por filete dourado,
+   cada texto pronto fica numa caixa com botão Copiar e contador de caracteres. */
+:root {
+  --preto: #0a0a09;
+  --painel: #14130f;
+  --painel-2: #1b1a14;
+  --linha: #2c2a21;
+  --ouro: #c9a84c;
+  --ouro-claro: #e4c97e;
+  --creme: #f5f0e8;
+  --creme-2: #bdb6aa;
+  --creme-3: #8f897f;
+  --verde: #5dba7d;
+  --alerta: #ff9a7a;
+  --f-rotulo: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --f-texto: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-display: 'Cormorant Garamond', Georgia, serif;
+  --f-mono: ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--preto); color: var(--creme); font: 400 16px/1.55 var(--f-texto); padding-block: 8px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); -webkit-font-smoothing: antialiased; }
+main { max-width: 760px; margin: 0 auto; }
+a { color: var(--ouro-claro); }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+.rot { font-family: var(--f-rotulo); font-weight: 700; font-size: 0.8rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--ouro); margin: 0; }
+header { padding: 28px 0 8px; }
+h1 { font-family: var(--f-display); font-style: italic; font-weight: 600; font-size: clamp(2.3rem, 9vw, 3.4rem); line-height: 1; margin: 8px 0 10px; }
+h1 em { display: block; font-style: normal; font-family: var(--f-rotulo); font-weight: 800; text-transform: uppercase; color: var(--ouro-claro); font-size: 0.5em; letter-spacing: 0.04em; margin-top: 6px; }
+.lead { color: var(--creme-2); margin: 0; max-width: 56ch; }
+nav.chips { display: flex; gap: 8px; overflow-x: auto; padding: 16px 0 6px; margin: 0 -2px; scrollbar-width: none; }
+nav.chips a { flex: none; font-family: var(--f-rotulo); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.82rem; text-decoration: none; color: var(--creme-2); border: 1px solid var(--linha); border-radius: 999px; padding: 8px 13px; }
+section { border-top: 1px solid rgba(201, 168, 76, 0.28); margin-top: 34px; padding-top: 22px; }
+h2 { font-family: var(--f-display); font-style: italic; font-weight: 600; font-size: clamp(1.7rem, 6.4vw, 2.3rem); line-height: 1.05; margin: 6px 0 12px; }
+h3 { font-family: var(--f-rotulo); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; font-size: 1.05rem; margin: 22px 0 8px; color: var(--ouro-claro); }
+p { margin: 0 0 12px; }
+.nota { color: var(--creme-2); font-size: 0.95rem; }
+.aviso { border: 1px solid rgba(255, 154, 122, 0.45); background: rgba(255, 154, 122, 0.07); border-radius: 12px; padding: 12px 14px; color: #ffd9cc; font-size: 0.95rem; margin: 12px 0; }
+.ok { border: 1px solid rgba(93, 186, 125, 0.4); background: rgba(93, 186, 125, 0.07); border-radius: 12px; padding: 12px 14px; font-size: 0.95rem; margin: 12px 0; }
+ol.passos, ul.lista { margin: 0 0 12px; padding-left: 1.3rem; }
+ol.passos li, ul.lista li { margin: 0 0 6px; }
+.check { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
+.check label { display: flex; gap: 12px; align-items: flex-start; background: var(--painel); border: 1px solid var(--linha); border-radius: 12px; padding: 13px 14px; cursor: pointer; }
+.check input { width: 22px; height: 22px; flex: none; accent-color: var(--ouro); margin: 1px 0 0; }
+.check input:checked + span { color: var(--creme-3); text-decoration: line-through; }
+.check b { color: var(--ouro-claro); font-weight: 600; }
+.bloco { background: var(--painel); border: 1px solid var(--linha); border-radius: 14px; margin: 10px 0 16px; overflow: hidden; }
+.bloco header { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 12px; background: var(--painel-2); border-bottom: 1px solid var(--linha); }
+.bloco header span { font-family: var(--f-rotulo); letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.82rem; font-weight: 700; color: var(--creme-2); }
+.bloco header small { font-family: var(--f-mono); font-size: 0.72rem; color: var(--creme-3); margin-left: auto; }
+.bloco header small.estourou { color: var(--alerta); }
+.bloco textarea { display: block; width: 100%; border: 0; background: transparent; color: var(--creme); font: inherit; padding: 12px 14px; resize: none; min-height: 48px; line-height: 1.5; field-sizing: content; }
+.bloco textarea:focus { outline: none; box-shadow: inset 0 0 0 2px rgba(228, 201, 126, 0.5); }
+button.copiar { font-family: var(--f-rotulo); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.8rem; background: var(--ouro); color: #130e03; border: 0; border-radius: 999px; padding: 8px 14px; cursor: pointer; min-height: 36px; }
+button.copiar.feito { background: var(--verde); }
+.grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
+.grade figure { margin: 0; background: var(--painel); border: 1px solid var(--linha); border-radius: 12px; padding: 10px; min-width: 0; }
+.grade img { width: 100%; height: auto; border-radius: 8px; display: block; }
+.grade figcaption { font-size: 0.85rem; color: var(--creme-2); margin-top: 8px; line-height: 1.35; }
+.grade figcaption b { display: block; color: var(--creme); font-weight: 600; }
+.redonda img { border-radius: 50%; }
+.larga { grid-column: 1 / -1; }
+.dest { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
+.dest figure { margin: 0; text-align: center; font-size: 0.8rem; color: var(--creme-2); }
+.dest img { width: 64px; height: 114px; border-radius: 10px; display: block; margin-bottom: 4px; }
+.dia { background: var(--painel); border: 1px solid var(--linha); border-radius: 16px; padding: 16px 14px 4px; margin: 14px 0; }
+.dia > header { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; padding: 0 0 8px; }
+.dia .n { font-family: var(--f-rotulo); font-weight: 800; font-size: 1.5rem; color: var(--ouro-claro); letter-spacing: 0.04em; }
+.dia h3 { margin: 0; color: var(--creme); }
+.tag { font-family: var(--f-mono); font-size: 0.72rem; border: 1px solid var(--linha); border-radius: 999px; padding: 2px 9px; color: var(--creme-2); }
+.tag.vcp { color: var(--ouro-claro); border-color: rgba(201, 168, 76, 0.5); }
+.tag.pes { color: #9fd0ff; border-color: rgba(159, 208, 255, 0.4); }
+.tag.collab { color: #c9a9ff; border-color: rgba(201, 169, 255, 0.4); }
+.roteiro { margin: 0 0 12px; padding: 0; list-style: none; border-left: 2px solid rgba(201, 168, 76, 0.5); }
+.roteiro li { padding: 4px 0 4px 12px; font-size: 0.95rem; color: var(--creme-2); }
+.roteiro b { font-family: var(--f-mono); font-size: 0.78rem; color: var(--ouro-claro); font-weight: 500; margin-right: 6px; }
+.dica { color: var(--creme-3); font-size: 0.88rem; }
+@media (min-width: 640px) { .grade.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<main>
+<header>
+  <p class="rot">Kit de lançamento · Instagram + Facebook</p>
+  <h1>Vibe Coding Process <em>tudo pronto para colar</em></h1>
+  <p class="lead">Toque em <b>Copiar</b> em cada caixa e cole no app. As imagens em tamanho real foram enviadas no chat. O contador mostra o limite de cada campo.</p>
+  <nav class="chips" aria-label="Seções"><a href="#hoje">Hoje</a><a href="#facebook">Facebook</a><a href="#instagram">Instagram</a><a href="#imagens">Imagens</a><a href="#semana">Semana 1</a><a href="#zap">WhatsApp</a><a href="#metricool">Metricool</a></nav>
+</header>
+
+<section id="hoje">
+  <p class="rot">Passo a passo</p>
+  <h2>Hoje, nesta ordem</h2>
+  <ul class="check" id="checklist"></ul>
+  <div class="aviso"><b>Uma Página do Facebook liga a um Instagram só.</b> A Página Vibe Coding Process que você criou fica com o <b>@vibecodingprocess</b>. O seu perfil pessoal precisa de outra Página (por exemplo, “Jose Roberto | Soluções com IA”). Se o @ze.sk8 já estiver ligado à Página da VCP, desligue em Instagram → Configurações → Contas vinculadas → Facebook.</div>
+</section>
+
+<section id="facebook">
+  <p class="rot">Facebook</p>
+  <h2>Página Vibe Coding Process</h2>
+  <div id="bl-fb"></div>
+  <h3>Configurar na tela</h3>
+  <ol class="passos">
+    <li><b>Categoria:</b> procure por “tecnologia” e escolha a mais próxima (por exemplo, serviços de tecnologia ou empresa de software).</li>
+    <li><b>Botão de ação:</b> troque “Assistir agora” por <b>Enviar mensagem do WhatsApp</b> (ou <b>Ligar</b>). Role a lista para cima. Número: (15) 99668-8070.</li>
+    <li><b>Foto do perfil e capa:</b> use as imagens da seção <a href="#imagens">Imagens</a>. A capa corta as laterais no celular, por isso o texto fica no centro.</li>
+    <li><b>Site:</b> deixe em branco até o site novo estar no ar.</li>
+  </ol>
+</section>
+
+<section id="instagram">
+  <p class="rot">Instagram</p>
+  <h2>Os dois perfis, ligados</h2>
+  <h3>Perfil da empresa · @vibecodingprocess</h3>
+  <div id="bl-igv"></div>
+  <p class="nota">Tipo de conta: Configurações → Tipo de conta e ferramentas → conta profissional (Empresa ou Criador de conteúdo). Categoria sugerida: serviços de tecnologia.</p>
+  <h3>Perfil pessoal · seu nome</h3>
+  <div id="bl-igp"></div>
+  <p class="nota">A linha do skate é opcional: se ela ainda faz parte da sua história, mantém a sua essência. Os posts antigos ficam: arquive os que não combinam (⋯ → Arquivar) e guarde os melhores num destaque chamado “Antes”.</p>
+  <h3>Como um perfil puxa o outro</h3>
+  <ul class="lista">
+    <li>Cada bio cita o outro @ (já está nos textos acima).</li>
+    <li>Reels em <b>Collab</b>: ao publicar, toque em Marcar pessoas → Convidar colaborador. O Reel aparece nos dois perfis.</li>
+    <li>Quando um post sair em um perfil, compartilhe nos Stories do outro com o @ marcado.</li>
+  </ul>
+</section>
+
+<section id="imagens">
+  <p class="rot">Imagens prontas</p>
+  <h2>O que usar em cada lugar</h2>
+  <div class="grade tres">
+    <figure class="redonda"><img alt="Foto de perfil: cubo dourado com letras ao fundo" src="{{IMG_PERFIL}}"><figcaption><b>perfil-cubo.png</b>Foto de perfil dos dois Instagram e da Página. 1000×1000. O círculo corta os cantos.</figcaption></figure>
+    <figure class="redonda"><img alt="Foto de perfil limpa: cubo dourado vetorial" src="{{IMG_PERFIL2}}"><figcaption><b>perfil-cubo-limpo.png</b>Versão sem letras ao fundo: a mais nítida em tamanho pequeno.</figcaption></figure>
+    <figure><img alt="Capa do Facebook com a frase Soluções com IA para o comércio local" src="{{IMG_POST}}"><figcaption><b>post-fixado-apresentacao.png</b>Primeiro post do perfil da VCP, 1080×1350.</figcaption></figure>
+    <figure class="larga"><img alt="Capa do Facebook: Soluções com IA para o comércio local e o cubo VCP" src="{{IMG_CAPA}}"><figcaption><b>capa-facebook.png</b>Capa da Página, 1640×624. A frase e o cubo ficam na faixa central que aparece no celular.</figcaption></figure>
+  </div>
+  <p class="nota">Também no pacote: 4 capas de destaque (Projetos, Arcade, Mundo 3D, Contato) e o carrossel de 7 slides “5 perguntas para fazer ao seu site”.</p>
+  <h3>Capas dos destaques</h3>
+  <div class="dest">
+    <figure><img alt="Capa Projetos" src="{{D_PROJETOS}}">Projetos</figure>
+    <figure><img alt="Capa Arcade" src="{{D_ARCADE}}">Arcade</figure>
+    <figure><img alt="Capa Mundo 3D" src="{{D_MUNDO}}">Mundo 3D</figure>
+    <figure><img alt="Capa Contato" src="{{D_CONTATO}}">Contato</figure>
+  </div>
+  <ol class="passos">
+    <li>Poste um Story qualquer para cada tema (um print do projeto, um vídeo do arcade) e deixe no ar.</li>
+    <li>No perfil: <b>+ Novo</b> nos destaques → escolha o Story → <b>Editar capa</b> → <b>Galeria</b> → escolha a capa → dê o nome.</li>
+    <li>Fixe 3 posts no topo: apresentação, melhor Reel e o carrossel.</li>
+  </ol>
+  <p class="dica">Versão editável no Adobe Express (capa, perfil e post fixado): link enviado no chat.</p>
+</section>
+
+<section id="semana">
+  <p class="rot">Primeira semana</p>
+  <h2>7 dias de conteúdo</h2>
+  <p class="nota">A regra de todos os posts: ensinar ou mostrar uma curiosidade e, no fim, pedir uma <b>ação simples</b> (comentar, salvar, mandar para alguém). Nada de preço nem de venda direta. Use de 3 a 5 hashtags por post; deixei opções no final da seção.</p>
+  <div class="aviso">Antes de postar “link na bio”, o site precisa estar no ar. E nada de print ou nome de cliente sem a autorização dele.</div>
+  <div id="dias"></div>
+  <h3>Hashtags (escolha de 3 a 5)</h3>
+  <div id="bl-hash"></div>
+  <h3>Como gravar o Reel do arcade no celular</h3>
+  <ol class="passos">
+    <li>Abra o arcade no Chrome, com o celular <b>deitado</b>, e escolha o jogo.</li>
+    <li>Abaixe a barra de atalhos do Android e toque em <b>Gravar tela</b> (nome pode variar).</li>
+    <li>Jogue de 20 a 30 segundos. No fim, mostre a tela de pontos.</li>
+    <li>Edite no próprio Instagram ou no CapCut: corte o começo, ponha o texto do gancho nos 2 primeiros segundos.</li>
+  </ol>
+</section>
+
+<section id="zap">
+  <p class="rot">WhatsApp Business</p>
+  <h2>Atendimento no zap</h2>
+  <p class="nota">Use um número separado do pessoal, no app WhatsApp Business: Configurações → Ferramentas comerciais.</p>
+  <div id="bl-zap"></div>
+  <h3>Respostas prontas para comentários e direct</h3>
+  <div id="bl-resp"></div>
+</section>
+
+<section id="metricool">
+  <p class="rot">Metricool</p>
+  <h2>Como me passar o controle</h2>
+  <ol class="passos">
+    <li>Termine a Página e ligue o Instagram a ela.</li>
+    <li>No Metricool, toque em <b>Atualizar</b> na janela de conexão.</li>
+    <li>Me escreva: <b>“Conectei, monta a semana”</b>.</li>
+  </ol>
+  <p>Eu preparo as legendas e agendo tudo <b>para a sua revisão</b>. Você aprova ou recusa cada post. Eu não entro com senha nas suas contas, não sigo nem curto em massa, e não respondo mensagens de clientes por você.</p>
+  <div class="ok">Para acompanhar de longe: toda segunda eu deixo a semana pronta para aprovar, e toda sexta mando um resumo do que funcionou.</div>
+</section>
+</main>
+
+<script>
+const KIT = {
+  hoje: [
+    '<b>Facebook:</b> termine a Página (Intro, Sobre, botão do WhatsApp, foto e capa). Textos na seção Facebook.',
+    '<b>Instagram da VCP:</b> crie o perfil <b>@vibecodingprocess</b> e transforme em conta profissional.',
+    '<b>Ligar:</b> no Instagram da VCP → Editar perfil → Páginas → escolha “Vibe Coding Process”.',
+    '<b>Seu perfil pessoal:</b> troque o @ pelo seu nome e use a bio pessoal.',
+    '<b>Metricool:</b> conecte o Instagram da VCP (toque em Atualizar) e me avise.',
+    '<b>Primeiro post:</b> publique a imagem de apresentação e fixe no topo.',
+  ],
+  fb: [
+    { t: 'Intro da Página', lim: 101, v: 'Soluções com IA para o comércio local: sites, apps, WhatsApp automático e vídeos. Itapetininga-SP' },
+    { t: 'Sobre (descrição longa)', v: 'A Vibe Coding Process cria soluções com inteligência artificial para o comércio local: sites que vendem, atendimento automático no WhatsApp, apps e sistemas, catálogos e vídeos.\n\nCada projeto é feito sob medida para o negócio, com IA e revisão humana. Fundada por Jose Roberto, em Itapetininga-SP.\n\nQuer um projeto para o seu comércio? Chame no WhatsApp.' },
+    { t: 'Telefone / WhatsApp', v: '(15) 99668-8070' },
+  ],
+  igv: [
+    { t: 'Nome (aparece na busca)', lim: 64, v: 'Vibe Coding Process | IA' },
+    { t: 'Bio', lim: 150, v: 'Soluções com IA para o comércio local ⚡\nSites · Apps · WhatsApp com IA · Vídeos\nJose Roberto · Itapetininga-SP\n👇 Jogue o arcade feito de letras' },
+    { t: 'Link da bio (depois de publicar o site)', v: 'https://joserobertoleitejunior-a11y.github.io/vibe-coding-process/' },
+  ],
+  igp: [
+    { t: 'Nome', lim: 64, v: 'Jose Roberto | Soluções com IA' },
+    { t: 'Bio', lim: 150, v: 'Crio soluções com IA para negócios locais\nSites · Apps · WhatsApp automático\nDo skate pro código 🛹\nFundador @vibecodingprocess' },
+  ],
+  zap: [
+    { t: 'Descrição da empresa', lim: 512, v: 'Soluções com IA para o comércio local: sites, atendimento automático no WhatsApp, apps, catálogos e vídeos. Atendimento direto com Jose Roberto. Itapetininga-SP.' },
+    { t: 'Mensagem de saudação', v: 'Olá! 👋 Aqui é da Vibe Coding Process. Me conta rapidinho: qual é o seu negócio e o que você quer melhorar (site, atendimento no WhatsApp, app ou vídeos)? Já te respondo.' },
+    { t: 'Mensagem de ausência', v: 'Oi! Recebi a sua mensagem e respondo assim que possível. Enquanto isso, dá uma olhada nos projetos que já fizemos: https://joserobertoleitejunior-a11y.github.io/vibe-coding-process/' },
+    { t: 'Resposta rápida · /projetos', v: 'Dá uma olhada nos projetos que já fizemos: https://joserobertoleitejunior-a11y.github.io/vibe-coding-process/#projetos\nQual deles se parece mais com o que você precisa?' },
+    { t: 'Resposta rápida · /conversa', v: 'Para eu entender o seu caso, me conta:\n1) Qual é o seu tipo de negócio?\n2) O que você quer: site, WhatsApp com IA, app, catálogo ou vídeos?\n3) Você já tem logo e fotos?\n4) Para quando você precisa?\nPode mandar por aqui mesmo.' },
+  ],
+  resp: [
+    { t: 'Comentário · elogio', v: 'Valeu demais! 🙌 E o seu negócio, qual é? Conta aqui que eu dou uma ideia.' },
+    { t: 'Comentário · “como faz?”', v: 'Boa pergunta! Faço com código e IA. Se quiser, comenta o que você quer criar que eu explico num próximo vídeo.' },
+    { t: 'Direct · “quanto custa?”', v: 'Cada projeto é diferente, então eu prefiro entender o seu caso antes de falar de valor. Me conta: qual é o seu negócio e o que você quer melhorar?' },
+    { t: 'Direct · primeiro contato', v: 'Oi! Que bom ter você por aqui. Sou o Jose Roberto, da Vibe Coding Process. Como posso ajudar?' },
+    { t: 'Comentário · quem comentou o número no carrossel', v: 'Boa! Essa é uma das que mais passa batido. Salva o post para conferir no seu site depois. 😉' },
+  ],
+  hash: [
+    { t: 'Opções', v: '#itapetininga #comerciolocal #inteligenciaartificial #criacaodesites #marketingdigital #empreendedorismo #automacao #whatsappbusiness #desenvolvimentoweb #vibecoding' },
+  ],
+  dias: [
+    { n: '1', titulo: 'Apresentação', perfil: 'vcp', tipo: 'Post fixado (imagem)', arquivo: 'post-fixado-apresentacao.png',
+      cta: 'Comentar o ramo do negócio',
+      legenda: 'Soluções com IA para o comércio local. 🧊\n\nSites que vendem, atendimento automático no WhatsApp, apps, catálogos e vídeos, feitos sob medida em Itapetininga-SP.\n\nAqui você vai ver como as coisas são feitas por dentro: jogos feitos só de letras, um mundo 3D em código e dicas simples para o seu negócio vender mais.\n\nSiga para acompanhar. E conta nos comentários: qual é o seu negócio? 👇' },
+    { n: '2', titulo: 'Jogo feito só de letras', perfil: 'vcp', collab: true, tipo: 'Reel de 25 a 30 s', arquivo: 'gravar a tela do arcade (jogos.html#blocos)',
+      cta: 'Comentar qual jogo quer ver e marcar um amigo',
+      roteiro: [['0–2 s', 'Texto na tela: “Todo esse jogo é feito só de letras”'], ['2–24 s', 'Você jogando Blocos ou Cobrinha, celular deitado'], ['24–28 s', 'Texto: “Cada ponto da tela é uma letra”'], ['28–30 s', 'Texto final: “Qual jogo no próximo vídeo? Comenta 👇”']],
+      legenda: 'Isso é um jogo de blocos desenhado só com letras e símbolos. 🎮\n\nCada ponto da tela é um caractere escolhido pelo brilho e pela borda do desenho. Criamos o arcade da Vibe Coding Process com 7 jogos. Link na bio.\n\nQual você quer ver no próximo vídeo: Cobrinha, Invasores, Pong ou Voo? Comenta aqui 👇\n\nE manda para aquele amigo que não larga o celular.' },
+    { n: '3', titulo: '5 perguntas para o seu site', perfil: 'vcp', tipo: 'Carrossel de 7 slides', arquivo: 'carrossel-1.png a carrossel-7.png',
+      cta: 'Comentar o número e salvar',
+      legenda: '5 perguntas para fazer ao seu site antes de vender online. 👆\n\nArraste para o lado. Se você não sabe responder alguma, vale perguntar para quem fez o seu site.\n\nQual dessas você nunca tinha pensado? Comenta o número. Salva o post para conferir depois e manda para quem tem loja online. 🔒' },
+    { n: '4', titulo: 'Do skate pro código', perfil: 'pes', tipo: 'Post com foto antiga + texto', arquivo: 'uma foto sua (a mais marcante)',
+      cta: 'Contar a virada da vida',
+      aviso: 'Preencha os colchetes com a sua história de verdade. Eu não inventei nenhum fato sobre você.',
+      legenda: 'Antes: [o que você fazia, ex.: andar de skate, trabalhar em ...].\n\nO que mudou: [o momento ou a razão da virada].\n\nHoje: crio soluções com IA para negócios locais, na Vibe Coding Process (@vibecodingprocess).\n\nO que eu aprendi: [uma frase curta].\n\nE você, qual foi a virada da sua vida? Conta nos comentários. 👇' },
+    { n: '5', titulo: 'Um mundo inteiro em código', perfil: 'vcp', collab: true, tipo: 'Reel de 25 a 30 s', arquivo: 'gravar a tela do Mundo 3D (mundo/)',
+      cta: 'Comentar o que colocaria no seu mundo',
+      roteiro: [['0–2 s', 'Texto: “Esse mundo foi feito só com código”'], ['2–10 s', 'Passeio pelo lago, com vento mexendo as árvores'], ['10–20 s', 'Voo até os quadros dos projetos'], ['20–28 s', 'Troque para o modo de letras (botão ASCII)'], ['28–30 s', 'Texto: “O que você colocaria no seu? 👇”']],
+      legenda: 'Um lago com ondas, vento mexendo nas árvores, animais e os nossos projetos flutuando no ar. Tudo feito só com código. 🌄\n\nDá para entrar e passear pelo celular. Link na bio.\n\nSe esse mundo fosse seu, o que você colocaria nele? Uma montanha, uma cidade, um mar? Comenta aqui 👇' },
+    { n: '6', titulo: 'Interação nos Stories', perfil: 'vcp', tipo: 'Stories (3 telas)', arquivo: 'print do arcade e do mundo',
+      cta: 'Votar na enquete e mandar pergunta',
+      roteiro: [['Tela 1', 'Print do arcade + figurinha de ENQUETE: “Qual jogo no próximo Reel?” Cobrinha / Invasores'], ['Tela 2', 'Figurinha CAIXA DE PERGUNTAS: “Qual dúvida você tem sobre IA no seu negócio?”'], ['Tela 3', 'Print do carrossel com a figurinha de LINK para o post']],
+      legenda: '(Stories não têm legenda: use os textos das figurinhas acima.)' },
+    { n: '7', titulo: '3 motivos para o cliente não te achar', perfil: 'vcp', tipo: 'Reel de 25 a 30 s (voz sua ou texto)', arquivo: 'tela com texto grande, fundo escuro',
+      cta: 'Comentar 1, 2 ou 3 e mandar para um dono de loja',
+      roteiro: [['0–2 s', 'Texto: “3 motivos para o cliente não te achar”'], ['2–10 s', '1) Seu negócio não aparece no Google Maps'], ['10–18 s', '2) Seu site demora para abrir no celular'], ['18–25 s', '3) Não existe botão de WhatsApp em lugar nenhum'], ['25–30 s', 'Texto: “Qual é o seu caso? Comenta 1, 2 ou 3 👇”']],
+      legenda: '3 motivos para o cliente não te achar: 👀\n\n1. Seu negócio não aparece no Google Maps.\n2. Seu site demora para abrir no celular.\n3. Não existe botão de WhatsApp em lugar nenhum.\n\nQual é o seu caso? Comenta 1, 2 ou 3. E manda para aquele amigo que tem uma loja. 🙏' },
+  ],
+};
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+function guardar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sem armazenamento */ } }
+function ler(k, p) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : p; } catch (e) { return p; } }
+
+function bloco(item, idx) {
+  const d = document.createElement('div');
+  d.className = 'bloco';
+  const id = 'tx-' + idx + '-' + Math.random().toString(36).slice(2, 7);
+  d.innerHTML = '<header><span>' + esc(item.t) + '</span><small></small><button type="button" class="copiar">Copiar</button></header><textarea id="' + id + '" readonly aria-label="' + esc(item.t) + '"></textarea>';
+  const ta = $('textarea', d);
+  ta.value = item.v;
+  const cont = $('small', d);
+  const n = [...item.v].length;
+  cont.textContent = item.lim ? n + ' / ' + item.lim : n + ' caracteres';
+  if (item.lim && n > item.lim) cont.classList.add('estourou');
+  ta.rows = Math.min(14, item.v.split('\n').length + Math.floor(item.v.length / 52));
+  const bt = $('button', d);
+  bt.addEventListener('click', async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(item.v); ok = true; } catch (e) { ok = false; }
+    if (!ok) { ta.focus(); ta.select(); try { ok = document.execCommand('copy'); } catch (e) { ok = false; } }
+    bt.textContent = ok ? 'Copiado ✓' : 'Selecionado: copie';
+    bt.classList.toggle('feito', ok);
+    setTimeout(() => { bt.textContent = 'Copiar'; bt.classList.remove('feito'); }, 2200);
+  });
+  return d;
+}
+function montar(id, lista) { const alvo = $('#' + id); lista.forEach((it, i) => alvo.appendChild(bloco(it, id + i))); }
+
+montar('bl-fb', KIT.fb); montar('bl-igv', KIT.igv); montar('bl-igp', KIT.igp);
+montar('bl-zap', KIT.zap); montar('bl-resp', KIT.resp); montar('bl-hash', KIT.hash);
+
+const marcados = ler('vcp-kit-checks', []);
+KIT.hoje.forEach((h, i) => {
+  const li = document.createElement('li');
+  li.innerHTML = '<label><input type="checkbox" aria-label="Passo ' + (i + 1) + '"><span>' + h + '</span></label>';
+  const cb = $('input', li);
+  cb.checked = marcados.includes(i);
+  cb.addEventListener('change', () => { const atual = ler('vcp-kit-checks', []).filter((x) => x !== i); if (cb.checked) atual.push(i); guardar('vcp-kit-checks', atual); });
+  $('#checklist').appendChild(li);
+});
+
+KIT.dias.forEach((dia, i) => {
+  const c = document.createElement('article');
+  c.className = 'dia';
+  const tags = '<span class="tag ' + dia.perfil + '">' + (dia.perfil === 'vcp' ? '@vibecodingprocess' : 'perfil pessoal') + '</span>' + (dia.collab ? '<span class="tag collab">Collab nos dois perfis</span>' : '') + '<span class="tag">' + esc(dia.tipo) + '</span>';
+  let html = '<header><span class="n">Dia ' + dia.n + '</span><h3>' + esc(dia.titulo) + '</h3>' + tags + '</header>';
+  html += '<p class="nota"><b>Material:</b> ' + esc(dia.arquivo) + '<br><b>Ação pedida no final:</b> ' + esc(dia.cta) + '</p>';
+  if (dia.aviso) html += '<div class="aviso">' + esc(dia.aviso) + '</div>';
+  if (dia.roteiro) html += '<ul class="roteiro">' + dia.roteiro.map((r) => '<li><b>' + esc(r[0]) + '</b>' + esc(r[1]) + '</li>').join('') + '</ul>';
+  c.innerHTML = html;
+  c.appendChild(bloco({ t: 'Legenda', v: dia.legenda }, 'dia' + i));
+  $('#dias').appendChild(c);
+});
+</script>

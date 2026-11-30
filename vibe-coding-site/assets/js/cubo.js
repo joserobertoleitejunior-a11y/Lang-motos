@@ -35,6 +35,7 @@ function girar([x, y, z], ry, rx) {
 export function desenharCubo(ctx, o) {
   const dist = 4.2;
   const ouro = o.ouro || '#e4c97e';
+  const esp = o.espessura || 1;
   const pts3 = VERTICES.map((v) => girar(v, o.rotY, o.rotX));
   const pts = pts3.map(([x, y, z]) => {
     const s = (o.tamanho * dist) / (z + dist);
@@ -54,19 +55,19 @@ export function desenharCubo(ctx, o) {
   for (const face of faces) {
     if (face.frente) continue;
     caminho(ctx, face.f, pts);
-    ctx.strokeStyle = 'rgba(201,168,76,0.35)'; ctx.lineWidth = o.tamanho * 0.02; ctx.stroke();
+    ctx.strokeStyle = 'rgba(201,168,76,0.35)'; ctx.lineWidth = o.tamanho * 0.02 * esp; ctx.stroke();
   }
   // faces da frente: véu dourado, nome e contorno brilhante
   for (const face of faces) {
     if (!face.frente) continue;
     caminho(ctx, face.f, pts);
-    ctx.fillStyle = 'rgba(201,168,76,0.025)'; ctx.fill();
+    ctx.fillStyle = `rgba(201,168,76,${o.veu ?? 0.025})`; ctx.fill();
     const rotulo = o.faces?.[face.i];
     if (rotulo) rotuloNaFace(ctx, face.f.map((k) => pts[k]), rotulo, ouro);
   }
-  ctx.strokeStyle = 'rgba(201,168,76,0.28)'; ctx.lineWidth = o.tamanho * 0.11;
+  ctx.strokeStyle = 'rgba(201,168,76,0.28)'; ctx.lineWidth = o.tamanho * 0.11 * esp;
   for (const [a, b] of ARESTAS) linha(ctx, pts[a], pts[b]);
-  ctx.strokeStyle = ouro; ctx.lineWidth = o.tamanho * 0.035;
+  ctx.strokeStyle = ouro; ctx.lineWidth = o.tamanho * 0.035 * esp;
   for (const face of faces) if (face.frente) { caminho(ctx, face.f, pts); ctx.stroke(); }
 
   // faíscas orbitando
