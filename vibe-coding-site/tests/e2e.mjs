@@ -74,9 +74,11 @@ for (const celular of [false, true]) {
     const [sw, iw] = await p.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
     assert.ok(sw <= iw, `rolagem lateral: ${sw} > ${iw}`);
     assert.deepEqual(await p.evaluate(estouros), []);
-    assert.ok((await p.locator('main section').count()) <= 3, 'a página deveria ter no máximo 3 seções');
+    assert.ok((await p.locator('main section').count()) <= 2, 'o início tem só o topo e o passo a passo');
     const botoes = await p.locator('main a.bt-ouro, header a.bt-ouro').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-    assert.ok(botoes.length >= 3, 'faltam os botões de criar o site');
+    assert.ok(botoes.length >= 2, 'faltam os botões de criar o site');
+    assert.equal(await p.locator('canvas').count(), 0, 'o início não carrega jogo nem animação pesada');
+    assert.ok(await p.locator('#passo .passo-card').isVisible(), 'o passo a passo já aparece');
     for (const h of botoes) assert.equal(h, '#criar', 'todo botão principal leva ao passo a passo');
     assert.deepEqual(erros, []);
     await ctx.close();
@@ -221,8 +223,7 @@ await teste('passo a passo no celular: cabe na tela do começo ao fim', async ()
 
 await teste('jogo do samurai: cada fase vencida libera um site, e o progresso fica salvo', async () => {
   const { p, erros, ctx } = await pagina();
-  await p.goto(base + '/');
-  await p.locator('#jogo').scrollIntoViewIfNeeded();
+  await p.goto(base + '/samurai.html');
   await p.waitForFunction(() => window.__arcade, null, { timeout: 30000 });
   assert.equal(await p.locator('.medalhao.aberto').count(), 0, 'começa tudo trancado');
   await p.locator('[data-acao="jogar"]').click();
@@ -248,7 +249,6 @@ await teste('jogo do samurai: cada fase vencida libera um site, e o progresso fi
   assert.deepEqual(erros, []);
   // volta outro dia: o jogo retoma da fase 2
   await p.reload();
-  await p.locator('#jogo').scrollIntoViewIfNeeded();
   await p.waitForFunction(() => window.__arcade, null, { timeout: 30000 });
   assert.equal(await p.locator('#gal-n').textContent(), '1');
   await p.locator('[data-acao="jogar"]').click();
@@ -257,17 +257,17 @@ await teste('jogo do samurai: cada fase vencida libera um site, e o progresso fi
   await ctx.close();
 });
 
-await teste('“Quero um site assim” leva ao passo a passo com o ramo já escolhido', async () => {
+await teste('“Quero um site assim” (página do samurai) leva ao passo a passo com o ramo já escolhido', async () => {
   const { p, ctx } = await pagina();
-  await p.goto(base + '/');
-  await p.locator('#jogo').scrollIntoViewIfNeeded();
+  await p.goto(base + '/samurai.html');
   await p.waitForFunction(() => window.__arcade, null, { timeout: 30000 });
   await p.locator('[data-acao="jogar"]').click();
   await p.waitForFunction(() => window.__samurai && window.__samurai.estado().onda >= 1, null, { timeout: 90000 });
   await p.evaluate(() => window.__samurai.limpar());
   await p.waitForSelector('#modal:not([hidden]) .modal-caixa', { timeout: 20000 });
   await p.locator('#modal [data-quero]').click();
-  assert.equal(await p.locator('#modal').isHidden(), true);
+  await p.waitForURL(/\?ramo=alimentacao#criar$/);
+  await p.locator('#p-negocio').waitFor();
   await p.fill('#p-negocio', 'Pizzaria do Zé');
   await p.locator('.passo-form button[type=submit]').click();
   await p.locator('legend', { hasText: 'O que o seu negócio faz?' }).waitFor();
