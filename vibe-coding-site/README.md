@@ -2,24 +2,32 @@
 
 Site da **Vibe Coding Process**: soluções com IA para o comércio local, feito em Itapetininga-SP por Jose Roberto.
 
-- `index.html`: página principal (cubo de letras, soluções, projetos, arcade, quem faz e contato pelo WhatsApp)
-- `jogos.html`: VCP Arcade em tela cheia. Abra direto um jogo com `jogos.html#samurai`, `#blocos`, `#cobrinha`, `#voo`, `#invasores`, `#pong`, `#quebra-blocos` ou `#areia`
+- `index.html`: página única e simples. Topo com um botão, o cubo de letras, o **passo a passo para criar um site** e o **jogo do samurai**, que libera um site a cada fase vencida
+- `jogos.html`: VCP Arcade completo em tela cheia. Abra direto um jogo com `jogos.html#samurai`, `#blocos`, `#cobrinha`, `#voo`, `#invasores`, `#pong`, `#quebra-blocos` ou `#areia`
 
 O site é estático: HTML, CSS e JavaScript puros, sem etapa de build.
+
+## Como o site funciona
+
+1. **Tudo leva a um lugar só:** todo botão de destaque aponta para o passo a passo (`#criar`).
+2. **Passo a passo** (`assets/js/passo.js`): 6 perguntas, uma por tela. No fim a pessoa escolhe como fechar, pelo WhatsApp (mais em conta) ou em reunião presencial, e o WhatsApp abre com as respostas prontas.
+3. **Jogo** (`ferramentas/samurai`): cada fase vencida libera um site (`assets/js/projetos.js`). A galeria de medalhões (`assets/js/sites.js`) guarda o progresso só no aparelho da pessoa.
 
 ## Onde mudar as coisas
 
 | O que | Arquivo |
 |---|---|
 | WhatsApp, Instagram e cidade | `assets/js/config.js` |
-| Projetos do portfólio (nome, texto, link, imagem, mostrar/esconder) | `assets/js/projetos.js` + imagem em `assets/img/portfolio/<id>.jpg` (960×600). Cartões de exemplo (sem nome de cliente): `ferramentas/cartao.html` |
-| Textos da página | `index.html` |
+| Preço mostrado nos dois caminhos e a chave `roboAtivo` (ligue só quando o robô do WhatsApp estiver respondendo) | `OFERTA`, em `assets/js/config.js` |
+| Perguntas do passo a passo, opções de ramo e texto da mensagem | `assets/js/passo.js` |
+| Sites que o jogo libera (nome, texto, link, imagem, fase) | `assets/js/projetos.js` + imagem em `assets/img/portfolio/<id>.jpg` (960×600). Exemplos sem nome de cliente: `ferramentas/cartao.html` |
+| Textos e títulos da página | `index.html` |
 | Cores e fontes | começo de `assets/css/site.css` (`:root`) |
-| Jogos do arcade | `assets/js/arcade/jogos/*.js` (um arquivo por jogo) |
+| Outros jogos do arcade | `assets/js/arcade/jogos/*.js` (um arquivo por jogo) |
 | Motor que transforma desenho em letras | `assets/js/letras.js` |
 | Imagem de compartilhamento (WhatsApp/Instagram) | abra `ferramentas/og.html` e tire o print em 1200×630 |
 
-Para esconder um projeto enquanto o cliente não autoriza, use `mostrar: false` em `assets/js/projetos.js`.
+Para tirar um site do jogo enquanto o cliente não autoriza, use `mostrar: false` em `assets/js/projetos.js`.
 
 ## Rodar no computador
 

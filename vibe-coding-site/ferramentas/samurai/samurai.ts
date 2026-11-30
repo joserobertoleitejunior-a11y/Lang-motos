@@ -18,6 +18,10 @@ type Api = {
   tempo: number; fps?: number; demo?: boolean; semente?: number;
   /** Aproxima a câmera (1 = normal). Só os vídeos usam, para o personagem e os bugs ficarem maiores. */
   zoom?: number;
+  /** Fase em que o jogo começa (o site guarda o progresso). */
+  faseInicial?: number;
+  /** Avisa a página que uma fase terminou; a página pode parar o jogo para mostrar o site desbloqueado. */
+  fase?(n: number): void;
   pontuar(n: number): void; vidas(n: number): void; som(t: string): void; aviso(t?: string): void; fim(t?: string): void;
 };
 
@@ -288,7 +292,8 @@ export default {
     let inimigos: Inimigo[] = [];
     let pedras: Pedra[] = [];
     let parts: Particula[] = [];
-    let onda = api.demo ? 2 : 0;
+    let onda = api.demo ? 2 : Math.max(0, Math.floor(api.faseInicial ?? 1) - 1); // cada onda é uma fase
+    let faseAnunciada = false;
     let fila = 0;
     let filaTipos: (0 | 1 | 2 | 3)[] = [];
     let espera = api.demo ? 0.2 : 1.2;
@@ -343,7 +348,7 @@ export default {
       }
       if (onda % 5 === 0) filaTipos.push(3);
       fila = filaTipos.length;
-      mostrar(onda % 5 === 0 ? `Onda ${onda}: a Kuwagata gigante` : `Onda ${onda}`, 2.2);
+      mostrar(onda % 5 === 0 ? `Fase ${onda}: a Kuwagata gigante` : `Fase ${onda}`, 2.2);
     }
 
     function nascer(tipo: 0 | 1 | 2 | 3) {
@@ -640,10 +645,17 @@ export default {
       }
       pedras = pedras.filter((p) => p.estado !== 'pega');
 
-      /* ondas */
+      /* ondas: cada onda é uma fase; ao limpar a fase, a página pode liberar um site */
       if (fila <= 0 && inimigos.length === 0) {
+        if (!faseAnunciada && onda > 0) {
+          faseAnunciada = true;
+          api.pontuar(25 * onda);
+          api.som('linha');
+          mostrar(`Fase ${onda} completa!`, 2.4);
+          api.fase?.(onda);
+        }
         espera -= dt;
-        if (espera <= 0) { if (onda > 0) api.pontuar(25 * onda); proximaOnda(); espera = 2.4; }
+        if (espera <= 0) { proximaOnda(); espera = 2.4; faseAnunciada = false; }
       }
       tSpawn -= dt;
       if (fila > 0 && tSpawn <= 0 && inimigos.length < 36) {
@@ -848,7 +860,7 @@ export default {
     }
 
     const w = window as unknown as { __samurai?: unknown };
-    w.__samurai = { irOnda: (n: number) => { inimigos = []; fila = 0; onda = n - 1; espera = 0; }, estado: () => ({ inimigos: inimigos.length, hp: J.hp, onda, x: J.x, z: J.z, fila, pedras: J.pedras, nochao: pedras.filter((p) => p.estado === 'chao').length, golpes: totalGolpes, abates: totalAbates, combo, triangulos: renderer.info.render.triangles, chamadas: renderer.info.render.calls, pedrasChao: pedras.filter((p) => p.estado === 'chao').map((p) => [p.x, p.z]), voando: pedras.filter((p) => p.estado === 'voo').length }) };
+    w.__samurai = { irOnda: (n: number) => { inimigos = []; fila = 0; onda = n - 1; espera = 0; faseAnunciada = false; }, limpar: () => { inimigos = []; fila = 0; }, estado: () => ({ inimigos: inimigos.length, hp: J.hp, onda, x: J.x, z: J.z, fila, pedras: J.pedras, nochao: pedras.filter((p) => p.estado === 'chao').length, golpes: totalGolpes, abates: totalAbates, combo, triangulos: renderer.info.render.triangles, chamadas: renderer.info.render.calls, pedrasChao: pedras.filter((p) => p.estado === 'chao').map((p) => [p.x, p.z]), voando: pedras.filter((p) => p.estado === 'voo').length }) };
     proximaOnda();
     mostrar('Proteja a lanterna sagrada!', 2.4);
 

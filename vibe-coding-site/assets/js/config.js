@@ -10,6 +10,18 @@ export const CONTATO = {
   responsavel: 'Jose Roberto',
 };
 
+/**
+ * Oferta do passo a passo: troque aqui e o site inteiro atualiza.
+ * roboAtivo: deixe false até o robô do WhatsApp estar ligado e respondendo sozinho. Com false, o texto
+ *   diz que o Jose Roberto responde com a proposta; com true, passa a falar do robô.
+ * precoRobo / precoReuniao: texto que aparece nos cartões (ex.: 'A partir de R$ 497'). Vazio = não mostra preço.
+ */
+export const OFERTA = {
+  roboAtivo: false,
+  precoRobo: '',
+  precoReuniao: '',
+};
+
 export function linkWhatsApp(texto = '') {
   if (!CONTATO.whatsapp) return null;
   return `https://wa.me/${CONTATO.whatsapp}${texto ? `?text=${encodeURIComponent(texto)}` : ''}`;

@@ -80,7 +80,7 @@ function criarEntrada() {
   };
 }
 
-function montarDom(raiz, som) {
+function montarDom(raiz, som, unico) {
   raiz.classList.add('arc');
   raiz.innerHTML = `
     <div class="arc-topo">
@@ -97,7 +97,8 @@ function montarDom(raiz, som) {
       <canvas class="arc-letras" aria-hidden="true"></canvas>
       <canvas class="arc-cru" aria-hidden="true" hidden></canvas>
       <div class="arc-camada arc-menu" role="menu" aria-label="Jogos"></div>
-      <div class="arc-camada arc-pausa" hidden><p class="arc-titulo">Pausado</p><div class="arc-linha"><button type="button" class="arc-grande" data-acao="continuar">Continuar</button><button type="button" class="arc-grande sec" data-acao="menu">Trocar de jogo</button></div></div>
+      <div class="arc-camada arc-intro" hidden></div>
+      <div class="arc-camada arc-pausa" hidden><p class="arc-titulo">Pausado</p><div class="arc-linha"><button type="button" class="arc-grande" data-acao="continuar">Continuar</button>${unico ? '' : '<button type="button" class="arc-grande sec" data-acao="menu">Trocar de jogo</button>'}</div></div>
       <div class="arc-camada arc-fim" hidden></div>
       <p class="arc-aviso" aria-live="polite"></p>
       <div class="arc-ferramentas" hidden></div>
@@ -106,7 +107,7 @@ function montarDom(raiz, som) {
     <div class="arc-pad" hidden></div>`;
   return {
     letras: raiz.querySelector('.arc-letras'), cru: raiz.querySelector('.arc-cru'), tela: raiz.querySelector('.arc-tela'),
-    menu: raiz.querySelector('.arc-menu'), pausa: raiz.querySelector('.arc-pausa'), fim: raiz.querySelector('.arc-fim'),
+    menu: raiz.querySelector('.arc-menu'), intro: raiz.querySelector('.arc-intro'), pausa: raiz.querySelector('.arc-pausa'), fim: raiz.querySelector('.arc-fim'),
     aviso: raiz.querySelector('.arc-aviso'), dados: raiz.querySelector('.arc-dados'), dica: raiz.querySelector('.arc-dica'),
     nome: raiz.querySelector('.arc-nome'), pad: raiz.querySelector('.arc-pad'), ferramentas: raiz.querySelector('.arc-ferramentas'),
     btSom: raiz.querySelector('[data-acao="som"]'), btCru: raiz.querySelector('[data-acao="cru"]'),
@@ -131,9 +132,16 @@ function cenaMenu() {
   };
 }
 
+/**
+ * opcoes.jogos: lista de jogos (padrão: todos). Com um jogo só, o arcade abre direto numa tela de entrada (opcoes.intro).
+ * opcoes.aoFase(n, continuar): chamado quando o jogo anuncia que uma fase terminou; o jogo fica parado até chamar continuar().
+ * opcoes.faseInicial(): fase em que o jogo deve começar. opcoes.botaoFim: botão extra na tela de fim de jogo.
+ */
 export async function criarArcade(raiz, opcoes = {}) {
+  const lista = opcoes.jogos || JOGOS;
+  const unico = lista.length === 1;
   const som = criarSom();
-  const dom = montarDom(raiz, som);
+  const dom = montarDom(raiz, som, unico);
   await prepararFonte();
   const toqueGrosso = window.matchMedia('(pointer: coarse)').matches;
   const letras = criarLetras(dom.letras, { celula: opcoes.celula ?? (toqueGrosso ? 5 : 6), fundo: 0.8, corFundo: [0.36, 0.28, 0.1] });
@@ -172,15 +180,32 @@ export async function criarArcade(raiz, opcoes = {}) {
     som: (t) => som.tocar(t),
     aviso(txt) { dom.aviso.textContent = txt || ''; dom.aviso.classList.toggle('on', !!txt); },
     fim(texto) { terminar(texto); },
+    get faseInicial() { return Math.max(1, Number(opcoes.faseInicial?.() ?? 1) || 1); },
+    /** O jogo avisa que uma fase terminou. Se a página quiser mostrar algo (aoFase), o jogo fica parado até ela liberar. */
+    fase(n) {
+      if (!opcoes.aoFase || estado !== 'jogando') return;
+      estado = 'fase'; entrada.zerar(); som.tocar('linha');
+      let liberado = false;
+      opcoes.aoFase(n, () => { if (liberado) return; liberado = true; if (estado === 'fase') { estado = 'jogando'; raiz.focus({ preventScroll: true }); } });
+    },
   };
 
   /* ----- menu ----- */
-  JOGOS.forEach((j, i) => {
+  lista.forEach((j, i) => {
     const b = el('button', 'arc-cartao', `<b>${j.nome}</b><span>${j.desc}</span><small>${j.dica}</small>`);
     b.type = 'button'; b.setAttribute('role', 'menuitem'); b.style.setProperty('--cor', j.cor);
     b.addEventListener('click', () => iniciar(i));
     dom.menu.appendChild(b);
   });
+
+  /** Tela de entrada do modo de um jogo só: texto de convite e um botão grande. */
+  function montarIntro() {
+    const i = opcoes.intro || {};
+    const j = lista[0];
+    dom.intro.innerHTML = `${i.rotulo ? `<p class="arc-rotulo">${i.rotulo}</p>` : ''}<p class="arc-titulo">${i.titulo || j.nome}</p>${i.texto ? `<p class="arc-texto">${i.texto}</p>` : ''}
+      <div class="arc-linha"><button type="button" class="arc-grande" data-acao="jogar">${i.botao || 'Jogar'}</button></div>
+      <p class="arc-ajuda">${toqueGrosso ? j.dicaToque || j.dica : j.dica}</p>`;
+  }
 
   function montarPad(j) {
     dom.pad.innerHTML = '';
@@ -208,12 +233,12 @@ export async function criarArcade(raiz, opcoes = {}) {
   }
 
   async function iniciar(i) {
-    const escolhido = JOGOS[i];
+    const escolhido = lista[i];
     som.acordar(); som.tocar('inicio');
     instancia?.destruir?.(); instancia = null;
     if (escolhido.carregar && !escolhido.criar) {
       estado = 'carregando';
-      dom.menu.hidden = true; dom.fim.hidden = true; dom.pausa.hidden = true;
+      dom.menu.hidden = true; dom.intro.hidden = true; dom.fim.hidden = true; dom.pausa.hidden = true;
       api.aviso('Carregando o jogo…');
       try { Object.assign(escolhido, await escolhido.carregar()); }
       catch (e) { console.error(e); voltarMenu(); api.aviso('Não foi possível carregar este jogo agora.'); return; }
@@ -228,7 +253,7 @@ export async function criarArcade(raiz, opcoes = {}) {
     montarPad(jogoAtual);
     instancia = jogoAtual.criar(api);
     estado = 'jogando';
-    dom.menu.hidden = true; dom.pausa.hidden = true; dom.fim.hidden = true;
+    dom.menu.hidden = true; dom.intro.hidden = true; dom.pausa.hidden = true; dom.fim.hidden = true;
     dom.nome.textContent = jogoAtual.nome;
     dom.dica.textContent = toqueGrosso ? jogoAtual.dicaToque || jogoAtual.dica : jogoAtual.dica;
     calcularVista(); posicionarCru();
@@ -239,8 +264,9 @@ export async function criarArcade(raiz, opcoes = {}) {
   function voltarMenu() {
     instancia?.destruir?.();
     estado = 'menu'; jogoAtual = null; instancia = null; cena = cenaMenu();
-    dom.menu.hidden = false; dom.pausa.hidden = true; dom.fim.hidden = true; dom.pad.hidden = true; dom.ferramentas.hidden = true;
-    dom.nome.textContent = 'escolha um jogo'; dom.dica.textContent = ''; api.aviso('');
+    dom.menu.hidden = unico; dom.intro.hidden = !unico; dom.pausa.hidden = true; dom.fim.hidden = true; dom.pad.hidden = true; dom.ferramentas.hidden = true;
+    if (unico) montarIntro();
+    dom.nome.textContent = unico ? lista[0].nome : 'escolha um jogo'; dom.dica.textContent = ''; api.aviso('');
   }
 
   function pausar() { if (estado !== 'jogando') return; estado = 'pausado'; dom.pausa.hidden = false; entrada.zerar(); }
@@ -256,14 +282,14 @@ export async function criarArcade(raiz, opcoes = {}) {
     if (novo) { recordes[id] = pontos; gravar('vcp-arcade-recordes', recordes); }
     dom.fim.innerHTML = `<p class="arc-titulo">${texto || 'Fim de jogo'}</p>
       <p class="arc-placar"><b>${pontos}</b> pontos ${novo && pontos > 0 ? '<em>novo recorde!</em>' : `<span>recorde ${Math.max(antes, pontos)}</span>`}</p>
-      <div class="arc-linha"><button type="button" class="arc-grande" data-acao="denovo">Jogar de novo</button><button type="button" class="arc-grande sec" data-acao="menu">Outro jogo</button><button type="button" class="arc-grande sec" data-acao="desafiar">Desafiar um amigo</button></div>`;
+      <div class="arc-linha">${opcoes.botaoFim ? `<button type="button" class="arc-grande" data-acao="extra">${opcoes.botaoFim.rotulo}</button>` : ''}<button type="button" class="arc-grande${opcoes.botaoFim ? ' sec' : ''}" data-acao="denovo">Jogar de novo</button>${unico ? '' : '<button type="button" class="arc-grande sec" data-acao="menu">Outro jogo</button>'}<button type="button" class="arc-grande sec" data-acao="desafiar">Desafiar um amigo</button></div>`;
     dom.fim.hidden = false;
     opcoes.aoTerminar?.(id, pontos);
   }
 
   async function desafiar() {
     const texto = `Fiz ${pontos} pontos no ${jogoAtual?.nome || 'VCP Arcade'} feito só com letras pela Vibe Coding Process. Duvido você bater:`;
-    const url = location.href.split('#')[0] + '#arcade';
+    const url = location.href.split('#')[0] + (opcoes.hashDesafio || '#arcade');
     try {
       if (navigator.share) { await navigator.share({ title: 'VCP Arcade', text: texto, url }); return; }
       await navigator.clipboard.writeText(`${texto} ${url}`);
@@ -277,7 +303,9 @@ export async function criarArcade(raiz, opcoes = {}) {
     const a = b.dataset.acao;
     if (a === 'continuar') continuar();
     else if (a === 'menu') voltarMenu();
-    else if (a === 'denovo') iniciar(JOGOS.indexOf(jogoAtual));
+    else if (a === 'denovo') iniciar(lista.indexOf(jogoAtual));
+    else if (a === 'jogar') iniciar(0);
+    else if (a === 'extra') opcoes.botaoFim?.acao?.();
     else if (a === 'desafiar') desafiar();
     else if (a === 'som') { const m = som.alternar(); som.acordar(); b.textContent = m ? 'som: off' : 'som: on'; b.setAttribute('aria-pressed', String(!m)); }
     else if (a === 'menor') letras.definirCelula(Math.max(4, letras.celula - 1));
@@ -393,5 +421,5 @@ export async function criarArcade(raiz, opcoes = {}) {
   calcularVista();
   requestAnimationFrame(laco);
   voltarMenu();
-  return { iniciar, voltarMenu, pausar, continuar, get estado() { return estado; }, get pontos() { return pontos; }, letras, jogos: JOGOS };
+  return { iniciar, voltarMenu, pausar, continuar, get estado() { return estado; }, get pontos() { return pontos; }, letras, jogos: lista };
 }

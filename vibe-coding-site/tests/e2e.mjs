@@ -1,7 +1,8 @@
 /**
  * Testes de ponta a ponta (Playwright): npm test
  * Sobe um servidor local, abre o site no computador e no celular e confere o caminho principal:
- * página sem rolagem lateral, portfólio, briefing que gera a mensagem do WhatsApp, arcade e Samurai 3D.
+ * página simples sem rolagem lateral, passo a passo que gera a mensagem do WhatsApp (robô e reunião),
+ * jogo do samurai que libera um site a cada fase, e o arcade completo.
  */
 import http from 'node:http';
 import fs from 'node:fs';
@@ -32,8 +33,8 @@ async function teste(nome, fn) {
 }
 
 const navegador = await chromium.launch({ args });
-async function pagina(celular = false) {
-  const ctx = await navegador.newContext(celular ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 860 } });
+async function pagina(celular = false, ctxExistente = null) {
+  const ctx = ctxExistente || await navegador.newContext(celular ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 860 } });
   const p = await ctx.newPage();
   const erros = [];
   p.on('pageerror', (e) => erros.push(String(e)));
@@ -41,61 +42,168 @@ async function pagina(celular = false) {
   return { p, erros, ctx };
 }
 
+/** Elementos que passam da largura da tela (o body esconde a rolagem lateral, então olhamos um por um). */
+const estouros = () => [...document.querySelectorAll('main *, header *, footer *')]
+  .filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.right > window.innerWidth + 1 && !el.closest('canvas'); })
+  .map((el) => `${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]}`)
+  .slice(0, 5);
+
+/** Responde o passo a passo até a escolha de como fechar e escolhe o caminho. */
+async function ateContato(p, caminho) {
+  await p.fill('#p-negocio', 'Pizzaria do Zé');
+  await p.locator('.passo-form button[type=submit]').click();
+  await p.locator('.escolha', { hasText: 'Alimentação' }).click();
+  await p.locator('legend', { hasText: 'O que o seu site precisa fazer?' }).waitFor();
+  await p.locator('.escolha', { hasText: 'Receber pedidos' }).click();
+  await p.locator('.escolha', { hasText: 'Google' }).click();
+  await p.locator('.passo-form button[type=submit]').click();
+  await p.locator('.escolha', { hasText: 'só o logo' }).click();
+  await p.locator('legend', { hasText: 'Como você prefere fechar' }).waitFor();
+  await p.locator('.escolha', { hasText: caminho }).click();
+  await p.locator('legend', { hasText: 'Para quem a gente responde' }).waitFor();
+}
+
 console.log('Site Vibe Coding Process');
 
 for (const celular of [false, true]) {
   const nomeTela = celular ? 'celular' : 'computador';
-  await teste(`página inicial no ${nomeTela}: sem rolagem lateral e sem erros`, async () => {
+  await teste(`página inicial no ${nomeTela}: simples, sem rolagem lateral e sem erros`, async () => {
     const { p, erros, ctx } = await pagina(celular);
     await p.goto(base + '/');
     await p.waitForTimeout(1200);
     const [sw, iw] = await p.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
     assert.ok(sw <= iw, `rolagem lateral: ${sw} > ${iw}`);
+    assert.deepEqual(await p.evaluate(estouros), []);
+    assert.ok((await p.locator('main section').count()) <= 3, 'a página deveria ter no máximo 3 seções');
+    const botoes = await p.locator('main a.bt-ouro, header a.bt-ouro').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+    assert.ok(botoes.length >= 3, 'faltam os botões de criar o site');
+    for (const h of botoes) assert.equal(h, '#criar', 'todo botão principal leva ao passo a passo');
     assert.deepEqual(erros, []);
     await ctx.close();
   });
 }
 
-await teste('portfólio: projetos, exemplos sem nome de cliente e links seguros', async () => {
-  const { p, ctx } = await pagina();
-  await p.goto(base + '/');
-  const cards = await p.locator('.projeto').count();
-  assert.ok(cards >= 8, `poucos cartões: ${cards}`);
-  const links = await p.locator('.projeto a[href^="http"]').evaluateAll((as) => as.map((a) => [a.target, a.rel]));
-  assert.ok(links.length >= 4, 'projetos reais com link');
-  for (const [t, r] of links) { assert.equal(t, '_blank'); assert.ok(r.includes('noopener')); }
-  const imagens = await p.locator('.projeto img').evaluateAll((is) => is.map((i) => i.getAttribute('src')));
-  for (const src of imagens) assert.ok(fs.existsSync(path.join(raiz, src)), `imagem faltando: ${src}`);
-  await p.locator('.filtro', { hasText: 'Exemplos' }).click();
-  assert.equal(await p.locator('.projeto').count(), 3);
-  const texto = (await p.locator('#grade-projetos').innerText()).toLowerCase();
-  for (const nome of ['rafael', 'nova era', 'miquira', 'comercial av', 'san comércio', 'confere aí', 'confere ai', 'val napoli', 'avante']) assert.ok(!texto.includes(nome), `não deveria aparecer: ${nome}`);
-  await p.locator('.filtro', { hasText: 'Em breve' }).click();
-  assert.equal(await p.locator('.projeto').count(), 1);
-  await ctx.close();
-});
-
-await teste('briefing: valida e monta a mensagem do WhatsApp', async () => {
+await teste('passo a passo (pelo WhatsApp): perguntas, validação e mensagem pronta', async () => {
   const { p, ctx } = await pagina();
   await p.goto(base + '/');
   await p.evaluate(() => { window.__abertos = []; window.open = (u) => { window.__abertos.push(u); return {}; }; });
-  await p.locator('#b-enviar').click();
-  assert.match(await p.locator('#b-erro').textContent(), /nome/i);
-  await p.fill('#b-nome', 'Ana');
-  await p.fill('#b-negocio', 'Ana Doces');
-  await p.selectOption('#b-segmento', { index: 1 });
-  await p.locator('.opcao', { hasText: 'Site' }).click();
-  await p.locator('#b-enviar').click();
+  // validação do primeiro passo
+  await p.locator('.passo-form button[type=submit]').click();
+  assert.match(await p.locator('.erro').textContent(), /nome do seu negócio/i);
+  await ateContato(p, 'Pelo WhatsApp');
+  // voltar mantém o que foi respondido
+  await p.locator('[data-voltar]').click();
+  await p.locator('legend', { hasText: 'Como você prefere fechar' }).waitFor();
+  assert.ok(await p.locator('input[name=caminho][value=robo]').isChecked());
+  await p.locator('.passo-form button[type=submit]').click();
+  // contato: nome e telefone válidos
+  await p.fill('#p-nome', 'Zé');
+  await p.fill('#p-whats', '123');
+  await p.locator('.passo-form button[type=submit]').click();
+  assert.match(await p.locator('.erro').textContent(), /WhatsApp/i);
+  await p.fill('#p-whats', '15 99999-1234');
+  await p.locator('.passo-form button[type=submit]').click();
   const [url] = await p.evaluate(() => window.__abertos);
   assert.ok(url?.startsWith('https://wa.me/5515996688070?text='), 'link do WhatsApp');
   const texto = decodeURIComponent(url.split('text=')[1]);
-  assert.match(texto, /\*Nome:\* Ana/);
-  assert.match(texto, /\*Negócio:\* Ana Doces/);
-  assert.match(texto, /\*Preciso de:\* Site/);
+  for (const trecho of ['*Negócio:* Pizzaria do Zé', '*Cidade:* Itapetininga - SP', '*Ramo:* Alimentação e delivery', '*O site precisa:* Aparecer no Google e no Maps, Receber pedidos', '*Logo e fotos:* Tenho só o logo', '*Como fechar:* Robô (mais em conta)', '*Nome:* Zé', '*WhatsApp:* (15) 99999-1234']) assert.ok(texto.includes(trecho), `faltou: ${trecho}`);
+  assert.ok(!texto.includes('*Reunião:*'), 'sem reunião neste caminho');
+  assert.match(await p.locator('.passo-card.fim').textContent(), /Abrimos o WhatsApp/);
+  assert.equal(await p.evaluate(() => localStorage.getItem('vcp-passo')), null, 'o passo a passo não guarda nada depois do envio');
   await ctx.close();
 });
 
-await teste('arcade: abre todos os jogos sem erro', async () => {
+await teste('passo a passo (reunião presencial): pergunta quando e onde', async () => {
+  const { p, ctx } = await pagina();
+  await p.goto(base + '/');
+  await p.evaluate(() => { window.__abertos = []; window.open = (u) => { window.__abertos.push(u); return {}; }; });
+  await ateContato(p, 'Reunião presencial');
+  assert.match(await p.locator('.passo-form button[type=submit]').textContent(), /Marcar reunião/i);
+  await p.fill('#p-nome', 'Ana');
+  await p.fill('#p-whats', '(15) 3272-1234');
+  await p.locator('.passo-form button[type=submit]').click();
+  assert.match(await p.locator('.erro').textContent(), /quando/i);
+  await p.locator('.opcao', { hasText: 'Esta semana' }).click();
+  await p.locator('.passo-form button[type=submit]').click();
+  assert.match(await p.locator('.erro').textContent(), /onde/i);
+  await p.locator('.opcao', { hasText: 'No meu negócio' }).click();
+  await p.locator('.passo-form button[type=submit]').click();
+  const [url] = await p.evaluate(() => window.__abertos);
+  const texto = decodeURIComponent(url.split('text=')[1]);
+  assert.ok(texto.includes('*Como fechar:* Reunião presencial'));
+  assert.ok(texto.includes('*Reunião:* Esta semana, no meu negócio'));
+  assert.ok(texto.includes('*WhatsApp:* (15) 3272-1234'));
+  await ctx.close();
+});
+
+await teste('passo a passo no celular: cabe na tela do começo ao fim', async () => {
+  const { p, ctx } = await pagina(true);
+  await p.goto(base + '/');
+  await p.evaluate(() => { window.__abertos = []; window.open = (u) => { window.__abertos.push(u); return {}; }; });
+  await ateContato(p, 'Reunião presencial');
+  assert.deepEqual(await p.evaluate(estouros), [], 'passo final passa da tela');
+  await p.locator('[data-voltar]').click();
+  assert.deepEqual(await p.evaluate(estouros), [], 'passo dos caminhos passa da tela');
+  await ctx.close();
+});
+
+await teste('jogo do samurai: cada fase vencida libera um site, e o progresso fica salvo', async () => {
+  const { p, erros, ctx } = await pagina();
+  await p.goto(base + '/');
+  await p.locator('#jogo').scrollIntoViewIfNeeded();
+  await p.waitForFunction(() => window.__arcade, null, { timeout: 30000 });
+  assert.equal(await p.locator('.medalhao.aberto').count(), 0, 'começa tudo trancado');
+  await p.locator('[data-acao="jogar"]').click();
+  await p.waitForFunction(() => window.__samurai && window.__samurai.estado().onda >= 1, null, { timeout: 90000 });
+  await p.evaluate(() => window.__samurai.limpar()); // vence a fase 1
+  await p.waitForSelector('#modal:not([hidden]) .modal-caixa', { timeout: 20000 });
+  assert.match(await p.locator('#modal .rotulo').textContent(), /Fase 1 completa/);
+  assert.match(await p.locator('#modal h3').textContent(), /Pizza em Dobro/);
+  assert.equal(await p.evaluate(() => window.__arcade.estado), 'fase', 'o jogo para enquanto o site aparece');
+  assert.equal(await p.locator('#gal-n').textContent(), '1');
+  assert.deepEqual(JSON.parse(await p.evaluate(() => localStorage.getItem('vcp-sites'))), ['pizza-em-dobro']);
+  await p.locator('#modal [data-fechar]', { hasText: 'Continuar' }).click();
+  assert.equal(await p.locator('#modal').isHidden(), true);
+  assert.equal(await p.evaluate(() => window.__arcade.estado), 'jogando', 'o jogo continua');
+  await p.locator('.medalhao.aberto').click(); // reabrir pela galeria
+  await p.waitForSelector('#modal:not([hidden])');
+  assert.doesNotMatch(await p.locator('#modal .rotulo').textContent(), /completa/);
+  await p.keyboard.press('Escape');
+  assert.equal(await p.locator('#modal').isHidden(), true);
+  // trancado: avisa qual fase vencer
+  await p.locator('.medalhao:not(.aberto)').first().click();
+  assert.match(await p.locator('#gal-msg').textContent(), /fase 2/i);
+  assert.deepEqual(erros, []);
+  // volta outro dia: o jogo retoma da fase 2
+  await p.reload();
+  await p.locator('#jogo').scrollIntoViewIfNeeded();
+  await p.waitForFunction(() => window.__arcade, null, { timeout: 30000 });
+  assert.equal(await p.locator('#gal-n').textContent(), '1');
+  await p.locator('[data-acao="jogar"]').click();
+  await p.waitForFunction(() => window.__samurai && window.__samurai.estado().onda >= 1, null, { timeout: 90000 });
+  assert.equal(await p.evaluate(() => window.__samurai.estado().onda), 2, 'retoma da fase 2');
+  await ctx.close();
+});
+
+await teste('“Quero um site assim” leva ao passo a passo com o ramo já escolhido', async () => {
+  const { p, ctx } = await pagina();
+  await p.goto(base + '/');
+  await p.locator('#jogo').scrollIntoViewIfNeeded();
+  await p.waitForFunction(() => window.__arcade, null, { timeout: 30000 });
+  await p.locator('[data-acao="jogar"]').click();
+  await p.waitForFunction(() => window.__samurai && window.__samurai.estado().onda >= 1, null, { timeout: 90000 });
+  await p.evaluate(() => window.__samurai.limpar());
+  await p.waitForSelector('#modal:not([hidden]) .modal-caixa', { timeout: 20000 });
+  await p.locator('#modal [data-quero]').click();
+  assert.equal(await p.locator('#modal').isHidden(), true);
+  await p.fill('#p-negocio', 'Pizzaria do Zé');
+  await p.locator('.passo-form button[type=submit]').click();
+  await p.locator('legend', { hasText: 'O que o seu negócio faz?' }).waitFor();
+  assert.ok(await p.locator('input[name=ramo][value=alimentacao]').isChecked(), 'ramo da Pizza em Dobro já vem marcado');
+  await ctx.close();
+});
+
+await teste('arcade completo: abre todos os jogos sem erro', async () => {
   const { p, erros, ctx } = await pagina();
   await p.goto(base + '/jogos.html');
   await p.waitForFunction(() => window.__arcade, null, { timeout: 20000 });

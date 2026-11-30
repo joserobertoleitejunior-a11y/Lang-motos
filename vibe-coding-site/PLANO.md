@@ -6,13 +6,20 @@ Ideias organizadas a partir das conversas de novembro de 2026. Quem faz cada coi
 
 | # | Tarefa | Quem | Status |
 |---|---|---|---|
-| 1 | Novo site da VCP com portfólio, arcade de letras (com o jogo 3D Samurai) e vídeos | Claude | Pronto neste repositório |
+| 1 | Site simples da VCP: um botão “Criar meu site”, passo a passo e o jogo do samurai que libera sites | Claude | Pronto neste repositório |
 | 2 | Ligar o GitHub Pages ou conectar o repositório na Netlify (`vibecodingprocess.netlify.app`) | José | Pendente (passo a passo no README) |
 | 3 | Confirmar o WhatsApp de atendimento (o site usa o do site antigo: (15) 99668-8070) | José | Pendente |
 | 4 | Definir o novo @ do Instagram pessoal e o @ da VCP e colocar em `assets/js/config.js` | José + Claude | Pendente |
 | 5 | Confirmar com cada cliente que ele pode aparecer no portfólio **antes de publicar o site**. Para esconder um projeto, use `mostrar: false` em `assets/js/projetos.js` | José | Pendente |
 | 6 | Criar o repositório vazio `vibe-coding-process` no GitHub (eu não tenho permissão de criar repositório novo) | José | Pendente |
 | 7 | Decidir os preços que vão para o site (o site antigo e o documento do SaaS têm valores diferentes) | José | Pendente |
+
+## Estratégia do site (30/11/2026)
+
+- **Uma página só, um objetivo:** levar o visitante a criar um site. Nada de portfólio em grade, lista de serviços ou formulário comprido.
+- **Passo a passo de 6 perguntas** que termina no WhatsApp, com dois caminhos: **pelo WhatsApp (mais em conta)** ou **reunião presencial (sob medida)**.
+- **Jogo do samurai** como vitrine: cada fase vencida libera um site de verdade ou um exemplo, e “Quero um site assim” volta ao passo a passo.
+- **Robô vendedor:** o plano completo, com decisões, fases e riscos, está no arquivo interno `PLANO-SITE-ROBO.md` (não vai para o repositório público). Enquanto o robô não existir, o site diz que o Jose Roberto responde (`OFERTA.roboAtivo = false`).
 
 ## 2. Instagram
 
