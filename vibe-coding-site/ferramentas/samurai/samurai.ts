@@ -102,7 +102,11 @@ export default {
       const mapa = new THREE.CanvasTexture(tex);
       mapa.anisotropy = 4;
       mapa.colorSpace = THREE.SRGBColorSpace;
-      scene.add(new THREE.Mesh(new THREE.PlaneGeometry(80, 80).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: mapa })));
+      // chão redondo (nada de borda reta no horizonte): o disco com a textura cobre a arena, e um disco escuro maior continua além dele
+      scene.add(new THREE.Mesh(new THREE.CircleGeometry(40, 96).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: mapa })));
+      const alem = new THREE.Mesh(new THREE.CircleGeometry(170, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x020406 }));
+      alem.position.y = -0.02;
+      scene.add(alem);
     }
 
     /* ---------- lago com lírios e carpas ---------- */
