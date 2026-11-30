@@ -104,11 +104,11 @@ function cartoesCaminho(e) {
   const lista = [
     {
       id: 'robo', selo: 'Mais em conta', titulo: robo ? 'O robô monta e vende aqui' : 'Pelo WhatsApp, sem reunião', preco: OFERTA.precoRobo,
-      itens: [robo ? 'O robô responde na hora, no WhatsApp' : 'Você manda as respostas e recebe a proposta no WhatsApp', 'Modelo pronto com a sua marca e as suas fotos', 'Você aprova e a gente publica'],
+      itens: [robo ? 'O robô responde na hora, no WhatsApp' : 'Você manda as respostas e recebe a proposta no WhatsApp', 'Site pronto em até 48 horas depois do pagamento e do material', 'Modelo com a sua marca e as suas fotos; você aprova antes de publicar'],
     },
     {
       id: 'reuniao', selo: 'Sob medida', titulo: 'Reunião presencial', preco: OFERTA.precoReuniao,
-      itens: ['Conversa com o Jose Roberto, no seu negócio', 'Projeto feito do jeito do dono', 'Valor combinado depois da reunião'],
+      itens: ['Visita do Jose Roberto ao seu negócio (cobrada à parte)', 'Para loja online, agenda automática ou sistema', 'Projeto e valor combinados depois da visita'],
     },
   ];
   return `<div class="escolhas dupla">${lista.map((c) => `<label class="escolha grande"><input type="radio" name="caminho" value="${c.id}"${e.caminho === c.id ? ' checked' : ''}><span><em class="selo">${c.selo}</em><b>${c.titulo}</b><ul>${c.itens.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>${c.preco ? `<strong class="preco">${esc(c.preco)}</strong>` : ''}</span></label>`).join('')}</div>
@@ -156,7 +156,7 @@ const PASSOS = [
       : 'O WhatsApp abre com as suas respostas para você conferir antes de enviar. Nada fica guardado no site.'),
     corpo: (e) => `<div class="campo"><label for="p-nome">Seu nome</label><input id="p-nome" name="nome" autocomplete="name" value="${esc(e.nome)}" placeholder="Ex.: Ana"></div>
       <div class="campo"><label for="p-whats">Seu WhatsApp, com DDD</label><input id="p-whats" name="whats" type="tel" inputmode="tel" autocomplete="tel-national" value="${esc(e.whats)}" placeholder="(15) 99999-9999"></div>
-      ${leadAtivo(e) ? `<label class="consentimento"><input type="checkbox" name="consentimento"${e.consentimento ? ' checked' : ''}><span>${esc(TEXTO_CONSENTIMENTO)} Para parar, é só responder PARAR.</span></label>
+      ${leadAtivo(e) ? `<div class="escolhas"><label class="escolha consentimento"><input type="checkbox" name="consentimento"${e.consentimento ? ' checked' : ''}><span><b>Pode me chamar no WhatsApp</b><small>${esc(TEXTO_CONSENTIMENTO)} Para parar, é só responder PARAR.</small></span></label></div>
       <div class="isca" aria-hidden="true"><label for="p-site">Não preencha este campo</label><input id="p-site" name="website" tabindex="-1" autocomplete="off"></div>` : ''}
       ${e.caminho === 'reuniao' ? `<fieldset class="campo"><legend>Quando fica melhor para a reunião?</legend>${pilulas('quando', QUANDO, e.quando)}</fieldset>
       <fieldset class="campo"><legend>Onde?</legend>${pilulas('onde', ONDE, e.onde)}</fieldset>` : ''}`,

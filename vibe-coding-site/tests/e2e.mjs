@@ -158,7 +158,8 @@ await teste('com o robô ligado: a caixa de consentimento manda os dados ao rob�
   assert.equal(await p.locator('.isca').evaluate((el) => el.getBoundingClientRect().right < 0), true, 'o campo-isca fica fora da tela');
   await p.fill('#p-nome', 'Zé');
   await p.fill('#p-whats', '15 99999-1234');
-  await p.locator('.consentimento input').check();
+  await p.locator('.consentimento').click();
+  assert.equal(await p.locator('.consentimento input').isChecked(), true);
   await p.locator('.passo-form button[type=submit]').click();
   await p.locator('.passo-card.fim').waitFor();
   assert.match(await p.locator('.passo-card.fim').textContent(), /Já estamos te chamando no WhatsApp/);
@@ -180,7 +181,8 @@ await teste('com o robô ligado, mas o robô fora do ar: cai no WhatsApp de semp
   await ateContato(p, 'robô monta');
   await p.fill('#p-nome', 'Zé');
   await p.fill('#p-whats', '15 99999-1234');
-  await p.locator('.consentimento input').check();
+  await p.locator('.consentimento').click();
+  assert.equal(await p.locator('.consentimento input').isChecked(), true);
   await p.locator('.passo-form button[type=submit]').click();
   await p.locator('.passo-card.fim').waitFor();
   const [url] = await p.evaluate(() => window.__abertos);
